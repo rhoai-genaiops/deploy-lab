@@ -42,7 +42,7 @@ pinnedOperators:
   - {subscription: openshift-gitops-operator,       namespace: openshift-gitops-operator,        csv: openshift-gitops-operator.v1.23.0}
   - {subscription: cluster-logging,                 namespace: openshift-logging,                csv: cluster-logging.v6.7.2}
   - {subscription: loki-operator,                   namespace: openshift-operators-redhat,       csv: loki-operator.v6.7.2}
-  - {subscription: opentelemetry-product,           namespace: openshift-opentelemetry-operator, csv: opentelemetry-operator.v0.158.0-202612181007}
+  - {subscription: opentelemetry-product,           namespace: openshift-opentelemetry-operator, csv: opentelemetry-operator.v0.158.0-202611240509}
   - {subscription: tempo-product,                   namespace: openshift-tempo-operator,         csv: tempo-operator.v0.22.0-7}
   - {subscription: rhbk-operator,                   namespace: keycloak,                         csv: rhbk-operator.v26.6.9-opr.1}
   - {subscription: gitea-operator,                  namespace: gitea-operator,                   csv: gitea-operator.v2.1.0}
