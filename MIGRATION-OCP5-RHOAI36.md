@@ -62,6 +62,10 @@ course exercises and fix what is still broken (see the tracking tables below).
     rollouts hang).
   - The CPU preset name is versioned: `values.yaml` → `llmisvcPresetPrefix: v3-6-0`
     (**update on every RHOAI upgrade**).
+- Keycloak CRs moved from `k8s.keycloak.org/v2alpha1` (deprecated) to `v2beta1`.
+- Keycloak `spec.ingress.enabled: false`. The operator's Ingress created a second, passthrough
+  route for `sso.<domain>` serving the internal service-CA cert. Whichever route was created first
+  won, so MCP calendar OAuth sometimes hit an untrusted certificate. Only the chart's reencrypt route remains.
 - Llama Stack RBAC: `llamastack.io/llamastackdistributions` became `ogx.io/ogxservers`.
 - ModelRegistry: `oauthProxy` became `kubeRBACProxy`.
 - MLflow: custom image override removed. Uses the RHOAI image (MLflow 3.17).
@@ -106,8 +110,6 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 - Helm 4 uses server-side apply. Don't `oc patch` fields that a chart owns, or the next
   `helm upgrade` fails with a field conflict. Fixed so far: the GitOps subscription env (now a chart
   value) and the `user-workload-monitoring-config` alertmanager settings (now in `operators/templates/uwm.yaml`).
-- Keycloak CRs use `k8s.keycloak.org/v2alpha1`. RHBK 26.6 warns "Please migrate to
-  v2beta1".
 - **OpenTelemetry operator `0.158.0-202612181007` breaks RHOAI 3.6 monitoring.** Its webhook rejects
   the `data-science-collector` ("mTLS is enabled with useCertManager but cert-manager is not
   available") even with cert-manager installed and RBAC in place, and restarting doesn't help. Pinned
