@@ -148,6 +148,23 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       `WAIT_TIMEOUT`, default 30 min). All models, routes, simple-chat and the orientation app work
       end to end. The installplan-approver approved all 13 pinned operators.
 
+## 4b. Planned course changes (after deploy-lab works as is)
+Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, `genaiops-gitops`,
+`canopy-evals`, `s4`.
+
+- [ ] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),
+      guardrails and evals. When it's gone, also drop OGX from deploy-lab: the DSC `ogx` component,
+      `ogx.io` RBAC in `datascienceproject/rolebindings.yaml`, the OGX image in the image puller,
+      and `llama-stack-image/`.
+- [ ] **Replace MinIO with S4** (`s4` repo). Covers student namespaces (bucket connections, DSPA),
+      guardrail detector storage, and the Loki storage in `toolings/templates/logging/`.
+- [ ] **Replace LiteMaaS (chapter 11) with RHOAI MaaS.** RHCL/Kuadrant is already installed; enable
+      DSC `aigateway.modelsAsAService` + `dashboard.maasPortal`. deploy-lab `student-content/templates/litemaas/`
+      would go away.
+- [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
+- [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
+- [ ] **Slides** that cover Llama Stack.
+
 ## 5. TODO: course helm charts (other repos)
 | Repo / chart | Change needed | Status |
 |---|---|---|
