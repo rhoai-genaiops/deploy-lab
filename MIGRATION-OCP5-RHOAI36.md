@@ -153,9 +153,9 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
 `canopy-evals`, `s4`.
 
 - [ ] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),
-      guardrails and evals. When it's gone, also drop OGX from deploy-lab: the DSC `ogx` component,
-      `ogx.io` RBAC in `datascienceproject/rolebindings.yaml`, the OGX image in the image puller,
-      and `llama-stack-image/`.
+      guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
+      the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
+      it. `llama-stack-image/` can still be removed.
 - [ ] **Replace MinIO with S4** (`s4` repo). Covers student namespaces (bucket connections, DSPA),
       guardrail detector storage, and the Loki storage in `toolings/templates/logging/`.
 - [ ] **Replace LiteMaaS (chapter 11) with RHOAI MaaS.** RHCL/Kuadrant is already installed; enable
