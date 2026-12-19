@@ -12,3 +12,13 @@
 #     enabled: false
 #   args:
 #     - "--update-status=true"
+# Red Hat build of Keycloak (used by the MCP calendar OAuth exercise).
+# rhbk-operator is not available in the OpenShift 5 redhat-operators catalog,
+# so we install it from an OLM catalog snapshot that still ships it.
+keycloak:
+  catalogImage: quay.io/rhpds/olm_snapshot_redhat_catalog:v4.22_2026_11_11
+  channel: stable-v26.6
+
+# Comma separated list of namespaces where Argo CD gets cluster-scoped access.
+# install.sh fills this in from student-content attendees (user1-toolings,...).
+argocdClusterConfigNamespaces: ""

@@ -7,10 +7,24 @@ metadata:
     openshift.io/display-name: "Red Hat Build of Keycloak"
   name: keycloak
 ---
+# rhbk-operator is not shipped in the OpenShift 5 redhat-operators catalog,
+# so it is installed from a dedicated catalog (see values.yaml -> keycloak)
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: rhbk-catalog
+  namespace: keycloak
+spec:
+  sourceType: grpc
+  image: {{ .Values.keycloak.catalogImage }}
+  displayName: Red Hat Build of Keycloak
+  publisher: Red Hat
+  grpcPodConfig:
+    securityContextConfig: restricted
+---
 apiVersion: operators.coreos.com/v1
 kind: OperatorGroup
 metadata:
-  annotations:
   name: keycloak
   namespace: keycloak
 spec:
@@ -23,8 +37,8 @@ metadata:
   name: rhbk-operator
   namespace: keycloak
 spec:
-  channel: stable-v26.2
+  channel: {{ .Values.keycloak.channel }}
   installPlanApproval: Automatic
   name: rhbk-operator
-  source: redhat-operators
-  sourceNamespace: openshift-marketplace
+  source: rhbk-catalog
+  sourceNamespace: keycloak

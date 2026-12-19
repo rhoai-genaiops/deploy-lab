@@ -1,3 +1,4 @@
+# NOTE: RHOAI 3.6 creates the DSCI itself; install.sh patches its monitoring section.
 # ---
 # apiVersion: dscinitialization.opendatahub.io/v1
 # kind: DSCInitialization

@@ -9,6 +9,13 @@ set -e
 NAMESPACE="ai501"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Wildcard apps domain of the cluster (e.g. apps.ocp.xxxxx.sandbox123.opentlc.com)
+CLUSTER_DOMAIN="${CLUSTER_DOMAIN:-$(oc get ingresses.config cluster -o jsonpath='{.spec.domain}')}"
+if [ -z "${CLUSTER_DOMAIN}" ]; then
+    echo "[ERROR] Could not detect the cluster wildcard domain. Are you logged in with 'oc'?"
+    exit 1
+fi
+
 #------------------------------------------------------------------------------
 # Helper Functions
 #------------------------------------------------------------------------------
@@ -24,32 +31,90 @@ log_info() {
     echo "[INFO] $1"
 }
 
+# Wait until every Subscription in the given namespaces has an installed CSV
+# in phase Succeeded. (A plain "oc wait csv --all" fails right away when the
+# CSVs have not been created yet.)
+wait_for_operators() {
+    local timeout=${OPERATOR_TIMEOUT:-900}
+    local start=$SECONDS
+    for ns in "$@"; do
+        for sub in $(oc get subscriptions.operators.coreos.com -n "$ns" -o name); do
+            local csv=""
+            until [ -n "$csv" ] && [ "$(oc get csv "$csv" -n "$ns" -o jsonpath='{.status.phase}' 2>/dev/null)" = "Succeeded" ]; do
+                if (( SECONDS - start > timeout )); then
+                    echo "[ERROR] Timed out waiting for ${sub} in ${ns}"
+                    return 1
+                fi
+                sleep 10
+                csv=$(oc get "$sub" -n "$ns" -o jsonpath='{.status.installedCSV}')
+            done
+            log_info "${ns}/${csv} Succeeded"
+        done
+    done
+}
+
 #------------------------------------------------------------------------------
 # Step 1: Install Operators
 #------------------------------------------------------------------------------
 
-log_step "Step 1/6: Installing operators"
+log_step "Step 1/5: Installing operators"
+
+# ArgoCD gets cluster-scoped permissions in every userN-toolings namespace
+attendees=$(grep attendees "${SCRIPT_DIR}/student-content/values.yaml" | cut -d':' -f2 | tr -d ' ')
+ARGOCD_NS=$(for ((i=1; i<=attendees; i++)); do printf 'user%s-toolings\n' "$i"; done | paste -sd, -)
+log_info "ArgoCD cluster-config namespaces: ${ARGOCD_NS}"
+
 helm upgrade --install ai501-base operators \
     --namespace "${NAMESPACE}" \
-    --create-namespace
+    --create-namespace \
+    --set-string argocdClusterConfigNamespaces="${ARGOCD_NS//,/\\,}"
 
-log_info "Wait for all CSVs in operator namespaces to reach Succeeded"
-for ns in openshift-operators redhat-ods-operator openshift-operators-redhat; do
-    oc wait csv --all -n "$ns" --for=jsonpath='{.status.phase}'=Succeeded --timeout=300s
+log_info "Wait for all operators to reach Succeeded"
+wait_for_operators openshift-operators redhat-ods-operator openshift-operators-redhat \
+    openshift-logging openshift-gitops-operator openshift-opentelemetry-operator \
+    openshift-tempo-operator keycloak gitea-operator kuadrant-system
+
+log_info "Enabling OpenShift Pipelines and GitOps console plugins"
+for plugin in pipelines-console-plugin gitops-plugin; do
+    until oc get consoleplugin "$plugin" >/dev/null 2>&1; do sleep 10; done
+    if ! oc get consoles.operator.openshift.io cluster -o jsonpath='{.spec.plugins}' | grep -q "\"${plugin}\""; then
+        oc patch consoles.operator.openshift.io cluster --type=json \
+            -p "[{\"op\":\"add\",\"path\":\"/spec/plugins/-\",\"value\":\"${plugin}\"}]"
+    fi
 done
 
 #------------------------------------------------------------------------------
 # Step 2: Install Shared Toolings
 #------------------------------------------------------------------------------
 
-log_step "Step 2/6: Installing shared toolings"
+log_step "Step 2/5: Installing shared toolings"
 helm dep up toolings
 helm upgrade --install ai501-toolings toolings \
     --namespace "${NAMESPACE}" \
     --create-namespace
 
-log_step "Wait for DataScienceCluster to become Ready"
-oc wait datasciencecluster --all --for=condition=Ready --timeout=300s
+log_info "Configuring RHOAI monitoring (metrics + traces) on the DSCInitialization"
+# RHOAI 3.6 only deploys the data-science monitoring stack (Prometheus, OTel
+# collector, Tempo) when metrics/traces storage is configured. The DSCI is
+# created by the operator itself, so we patch it instead of templating it.
+until oc get dscinitialization default-dsci >/dev/null 2>&1; do sleep 10; done
+oc patch dscinitialization default-dsci --type merge -p '{
+    "spec": {"monitoring": {
+        "managementState": "Managed",
+        "namespace": "redhat-ods-monitoring",
+        "alerting": {},
+        "metrics": {"replicas": 1, "storage": {"retention": "90d", "size": "5Gi"}},
+        "traces": {"sampleRatio": "1.0", "storage": {"backend": "pv", "retention": "2160h0m0s", "size": "10Gi"}}
+    }}
+}'
+
+log_info "Wait for DataScienceCluster to become Ready"
+oc wait datasciencecluster/default-dsc --for=condition=Ready --timeout=900s
+
+log_info "Giving the data-science OTel collector more memory (default 256Mi is too low with many students)"
+until oc get opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring >/dev/null 2>&1; do sleep 10; done
+oc patch opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring \
+    --type=json -p='[{"op": "replace", "path": "/spec/resources/limits/memory", "value": "1Gi"}]'
 
 
 log_info "Configuring user workload monitoring..."
@@ -61,16 +126,18 @@ oc -n openshift-user-workload-monitoring patch configmap user-workload-monitorin
 # Step 3: Install Student Content
 #------------------------------------------------------------------------------
 
-log_step "Step 3/6: Installing student content"
+log_step "Step 3/5: Installing student content"
+log_info "Using cluster domain: ${CLUSTER_DOMAIN}"
 helm upgrade --install ai501-student-content student-content \
     --namespace "${NAMESPACE}" \
-    --create-namespace
+    --create-namespace \
+    --set cluster_domain="${CLUSTER_DOMAIN}"
 
 #------------------------------------------------------------------------------
 # Step 4: Configure Authentication
 #------------------------------------------------------------------------------
 
-log_step "Step 4/6: Configuring OAuth with HTPasswd"
+log_step "Step 4/5: Configuring OAuth with HTPasswd"
 oc patch --type=merge OAuth/cluster -p '{
     "spec": {
         "identityProviders": [{
@@ -87,44 +154,10 @@ oc patch --type=merge OAuth/cluster -p '{
 }'
 
 #------------------------------------------------------------------------------
-# Step 5: Configure ArgoCD for Multi-Tenancy
+# Step 5: Configure Tekton and Monitoring
 #------------------------------------------------------------------------------
 
-log_step "Step 5/6: Configuring ArgoCD for cluster-wide access"
-
-attendees=$(grep attendees "${SCRIPT_DIR}/student-content/values.yaml" | cut -d':' -f2 | tr -d ' ')
-
-# Build namespace list for ArgoCD
-NS=""
-for ((i=1; i<=attendees; i++)); do
-    if [ $i -eq 1 ]; then
-        NS="user${i}-toolings"
-    else
-        NS="${NS},user${i}-toolings"
-    fi
-done
-
-log_info "Enabling ArgoCD for namespaces: ${NS}"
-oc -n openshift-gitops-operator patch subscriptions.operators.coreos.com/openshift-gitops-operator \
-    --type=json \
-    -p '[
-        {
-            "op": "add",
-            "path": "/spec/config/env",
-            "value": [{"name": "DISABLE_DEFAULT_ARGOCD_INSTANCE", "value": "true"}]
-        },
-        {
-            "op": "add",
-            "path": "/spec/config/env/1",
-            "value": {"name": "ARGOCD_CLUSTER_CONFIG_NAMESPACES", "value": "'"${NS}"'"}
-        }
-    ]'
-
-#------------------------------------------------------------------------------
-# Step 6: Configure Tekton and Monitoring
-#------------------------------------------------------------------------------
-
-log_step "Step 6/6: Configuring Tekton and user workload monitoring"
+log_step "Step 5/5: Configuring Tekton and user workload monitoring"
 
 log_info "Disabling Tekton affinity assistant for cost optimization..."
 oc patch tektonconfig config --type merge -p '{"spec":{"pipeline":{"disable-affinity-assistant":true}}}'

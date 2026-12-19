@@ -7,11 +7,11 @@ metadata:
 spec:
   to:
     kind: Service
-    name: tinyllama-1b-cpu-predictor
+    name: tinyllama-1b-cpu-kserve-workload-svc
     weight: 100
   port:
-    targetPort: http1
+    targetPort: https
   tls:
-    termination: edge
+    termination: reencrypt  # LLMInferenceService serves TLS (OpenShift service CA)
     insecureEdgeTerminationPolicy: Redirect
   wildcardPolicy: None

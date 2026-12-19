@@ -1,0 +1,32 @@
+---
+# RHOAI 3.6: served with KServe LLMInferenceService using the vLLM CPU preset
+# shipped with RHOAI (replaces the custom vllm-cpu ServingRuntime).
+apiVersion: serving.kserve.io/v1alpha2
+kind: LLMInferenceService
+metadata:
+  name: tinyllama-1b-cpu
+  namespace: ai501
+  annotations:
+    openshift.io/display-name: tinyllama-1b-cpu
+  labels:
+    opendatahub.io/dashboard: 'true'
+spec:
+  baseRefs:
+    # Preset names are versioned by RHOAI release - update on RHOAI upgrades
+    - name: {{ .Values.llmisvcPresetPrefix }}-kserve-config-llm-template-cpu
+  model:
+    uri: 'oci://quay.io/rh-aiservices-bu/tinyllama:1.0'
+    name: tinyllama
+  replicas: 1
+  template:
+    containers:
+      - name: main
+        args:
+          - '--max-model-len=2048'
+        resources:
+          limits:
+            cpu: '8'
+            memory: 16Gi
+          requests:
+            cpu: '6'
+            memory: 12Gi
