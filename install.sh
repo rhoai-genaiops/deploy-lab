@@ -31,11 +31,29 @@ log_info() {
     echo "[INFO] $1"
 }
 
+# Default time limit (seconds) for each wait below. Generous on purpose:
+# operator catalogs, operator pods and model images can take a while to pull.
+WAIT_TIMEOUT=${WAIT_TIMEOUT:-1800}
+
+# wait_until "<description>" <command...>
+# Re-runs the command every 10s until it succeeds; fails after WAIT_TIMEOUT.
+wait_until() {
+    local desc=$1; shift
+    local start=$SECONDS
+    until "$@" >/dev/null 2>&1; do
+        if (( SECONDS - start > WAIT_TIMEOUT )); then
+            echo "[ERROR] Timed out after ${WAIT_TIMEOUT}s waiting for: ${desc}"
+            return 1
+        fi
+        sleep 10
+    done
+}
+
 # Wait until every Subscription in the given namespaces has an installed CSV
 # in phase Succeeded. (A plain "oc wait csv --all" fails right away when the
 # CSVs have not been created yet.)
 wait_for_operators() {
-    local timeout=${OPERATOR_TIMEOUT:-900}
+    local timeout=${OPERATOR_TIMEOUT:-$WAIT_TIMEOUT}
     local start=$SECONDS
     for ns in "$@"; do
         for sub in $(oc get subscriptions.operators.coreos.com -n "$ns" -o name); do
@@ -80,7 +98,7 @@ wait_for_operators openshift-operators redhat-ods-operator openshift-operators-r
 
 log_info "Enabling OpenShift Pipelines and GitOps console plugins"
 for plugin in pipelines-console-plugin gitops-plugin; do
-    until oc get consoleplugin "$plugin" >/dev/null 2>&1; do sleep 10; done
+    wait_until "ConsolePlugin ${plugin}" oc get consoleplugin "$plugin"
     if ! oc get consoles.operator.openshift.io cluster -o jsonpath='{.spec.plugins}' | grep -q "\"${plugin}\""; then
         oc patch consoles.operator.openshift.io cluster --type=json \
             -p "[{\"op\":\"add\",\"path\":\"/spec/plugins/-\",\"value\":\"${plugin}\"}]"
@@ -101,7 +119,7 @@ log_info "Configuring RHOAI monitoring (metrics + traces) on the DSCInitializati
 # RHOAI 3.6 only deploys the data-science monitoring stack (Prometheus, OTel
 # collector, Tempo) when metrics/traces storage is configured. The DSCI is
 # created by the operator itself, so we patch it instead of templating it.
-until oc get dscinitialization default-dsci >/dev/null 2>&1; do sleep 10; done
+wait_until "DSCInitialization default-dsci" oc get dscinitialization default-dsci
 oc patch dscinitialization default-dsci --type merge -p '{
     "spec": {"monitoring": {
         "managementState": "Managed",
@@ -113,10 +131,12 @@ oc patch dscinitialization default-dsci --type merge -p '{
 }'
 
 log_info "Wait for DataScienceCluster to become Ready"
-oc wait datasciencecluster/default-dsc --for=condition=Ready --timeout=900s
+wait_until "DataScienceCluster default-dsc" oc get datasciencecluster default-dsc
+oc wait datasciencecluster/default-dsc --for=condition=Ready --timeout="${WAIT_TIMEOUT}s"
 
 log_info "Giving the data-science OTel collector more memory (default 256Mi is too low with many students)"
-until oc get opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring >/dev/null 2>&1; do sleep 10; done
+wait_until "OpenTelemetryCollector data-science-collector (RHOAI monitoring)" \
+    oc get opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring
 oc patch opentelemetrycollectors.opentelemetry.io data-science-collector -n redhat-ods-monitoring \
     --type=json -p='[{"op": "replace", "path": "/spec/resources/limits/memory", "value": "1Gi"}]'
 
