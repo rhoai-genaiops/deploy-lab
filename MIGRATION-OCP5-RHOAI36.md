@@ -108,6 +108,17 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
   value) and the `user-workload-monitoring-config` alertmanager settings (now in `operators/templates/uwm.yaml`).
 - Keycloak CRs use `k8s.keycloak.org/v2alpha1`. RHBK 26.6 warns "Please migrate to
   v2beta1".
+- **OpenTelemetry operator `0.158.0-202612181007` breaks RHOAI 3.6 monitoring.** Its webhook rejects
+  the `data-science-collector` ("mTLS is enabled with useCertManager but cert-manager is not
+  available") even with cert-manager installed and RBAC in place, and restarting doesn't help. Pinned
+  to `0.158.0-202611240509`, which works. Re-test before bumping OTel.
+- GPU LLMInferenceServices use `rolloutStrategy: maxSurge 0 / maxUnavailable 1` (1 GPU per
+  node). Side effect: their `Ready` condition turns True while the pod is still pulling the model
+  image. Check the pods (`oc get pods -n ai501 -l kserve.io/component=workload`), not only
+  the LLMInferenceService status. Routes have no backend until the pods are ready.
+- The GitOps operator logs "object has been modified" / "already exists" errors and Argo CD pods
+  crash-loop ("argocd-secret not found") for a few minutes while it creates 10 instances at once.
+  This resolves by itself.
 - The DSC shows `False` for components set to `Removed` and for optional KServe
   add-ons (confidential containers, wide-EP / LeaderWorkerSet). This is expected.
 
@@ -126,7 +137,11 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       `aigateway.modelsAsAService` + `dashboard.maasPortal` in the DSC when ready.
 - [x] Removed the commented NFD/NVIDIA templates from `operators/` and `toolings/`
       (GPU reference manifests now live in `cluster-prep/gpu/`).
-- [ ] **From-scratch test** on a clean OCP 5 cluster: `cluster-prep/` → `install.sh`.
+- [x] **From-scratch test** on a clean OCP 5.0.4 cluster (2026-12-19): `cluster-prep/remove-rhdp-keycloak.sh`
+      → `cluster-prep/gpu/*` → `install.sh`. Fixed along the way: `install.sh` not executable,
+      OTel operator build broken with RHOAI 3.6 (pinned to the previous build), unbounded waits (now
+      `WAIT_TIMEOUT`, default 30 min). All models, routes, simple-chat and the orientation app work
+      end to end. The installplan-approver approved all 13 pinned operators.
 
 ## 5. TODO: course helm charts (other repos)
 | Repo / chart | Change needed | Status |
