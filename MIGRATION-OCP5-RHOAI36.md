@@ -93,7 +93,9 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 - If RHCL is installed **after** RHOAI, restart `llmisvc-controller-manager` in
   `redhat-ods-applications`. It caches "AuthPolicy CRD missing", and models
   stay `GatewayPreconditionNotMet`. (Not an issue on a fresh `install.sh` run.)
-- Helm 4 uses server-side apply. Don't `oc patch` fields that a chart owns.
+- Helm 4 uses server-side apply. Don't `oc patch` fields that a chart owns, or the next
+  `helm upgrade` fails with a field conflict. Fixed so far: the GitOps subscription env (now a chart
+  value) and the `user-workload-monitoring-config` alertmanager settings (now in `operators/templates/uwm.yaml`).
 - Keycloak CRs use `k8s.keycloak.org/v2alpha1`. RHBK 26.6 warns "Please migrate to
   v2beta1".
 - The DSC shows `False` for components set to `Removed` and for optional KServe

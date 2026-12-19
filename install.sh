@@ -117,11 +117,6 @@ oc patch opentelemetrycollectors.opentelemetry.io data-science-collector -n redh
     --type=json -p='[{"op": "replace", "path": "/spec/resources/limits/memory", "value": "1Gi"}]'
 
 
-log_info "Configuring user workload monitoring..."
-oc -n openshift-user-workload-monitoring patch configmap user-workload-monitoring-config \
-    --type=merge \
-    -p '{"data": {"config.yaml": "prometheus:\n  logLevel: debug\n  retention: 15d\nalertmanager:\n  enabled: true\n  enableAlertmanagerConfig: true\n"}}'
-
 #------------------------------------------------------------------------------
 # Step 3: Install Student Content
 #------------------------------------------------------------------------------
@@ -154,10 +149,10 @@ oc patch --type=merge OAuth/cluster -p '{
 }'
 
 #------------------------------------------------------------------------------
-# Step 5: Configure Tekton and Monitoring
+# Step 5: Configure Tekton
 #------------------------------------------------------------------------------
 
-log_step "Step 5/5: Configuring Tekton and user workload monitoring"
+log_step "Step 5/5: Configuring Tekton"
 
 log_info "Disabling Tekton affinity assistant for cost optimization..."
 oc patch tektonconfig config --type merge -p '{"spec":{"pipeline":{"disable-affinity-assistant":true}}}'
