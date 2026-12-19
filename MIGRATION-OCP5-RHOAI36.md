@@ -110,10 +110,13 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 - Helm 4 uses server-side apply. Don't `oc patch` fields that a chart owns, or the next
   `helm upgrade` fails with a field conflict. Fixed so far: the GitOps subscription env (now a chart
   value) and the `user-workload-monitoring-config` alertmanager settings (now in `operators/templates/uwm.yaml`).
-- **OpenTelemetry operator `0.158.0-202612181007` breaks RHOAI 3.6 monitoring.** Its webhook rejects
-  the `data-science-collector` ("mTLS is enabled with useCertManager but cert-manager is not
-  available") even with cert-manager installed and RBAC in place, and restarting doesn't help. Pinned
-  to `0.158.0-202611240509`, which works. Re-test before bumping OTel.
+- **OpenTelemetry operator needs `CERT_MANAGER_AVAILABILITY=1`** (set on its Subscription in
+  `operators/templates/otel.yaml`). On OpenShift 5 it doesn't detect cert-manager ("Cert-Manager is not
+  available to the operator"), even with cert-manager installed and full RBAC. RHOAI 3.6's
+  `data-science-collector` uses target-allocator mTLS with cert-manager, so the OTel webhook rejects it
+  ("mTLS is enabled with useCertManager but cert-manager is not available") and RHOAI monitoring (and
+  model metrics, which flow through that collector) never becomes Ready. This affects both
+  0.158.0 builds; the earlier "newer build is broken" conclusion was wrong.
 - GPU LLMInferenceServices use `rolloutStrategy: maxSurge 0 / maxUnavailable 1` (1 GPU per
   node). Side effect: their `Ready` condition turns True while the pod is still pulling the model
   image. Check the pods (`oc get pods -n ai501 -l kserve.io/component=workload`), not only
@@ -141,7 +144,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       (GPU reference manifests now live in `cluster-prep/gpu/`).
 - [x] **From-scratch test** on a clean OCP 5.0.4 cluster (2026-12-19): `cluster-prep/remove-rhdp-keycloak.sh`
       → `cluster-prep/gpu/*` → `install.sh`. Fixed along the way: `install.sh` not executable,
-      OTel operator build broken with RHOAI 3.6 (pinned to the previous build), unbounded waits (now
+      OTel operator not detecting cert-manager (fixed with `CERT_MANAGER_AVAILABILITY=1`), unbounded waits (now
       `WAIT_TIMEOUT`, default 30 min). All models, routes, simple-chat and the orientation app work
       end to end. The installplan-approver approved all 13 pinned operators.
 
