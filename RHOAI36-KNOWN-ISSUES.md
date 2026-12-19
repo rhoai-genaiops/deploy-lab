@@ -6,7 +6,7 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
 
 | # | Product | Report to | Status |
 |---|---|---|---|
-| 1 | RHOAI dashboard: Infrastructure page | RHOAI | workaround (page hidden) |
+| 1 | RHOAI dashboard: Infrastructure page | RHOAI | open (attempted workaround didn't hide the page) |
 | 2 | RHOAI dashboard: GPU metrics with "All" projects | RHOAI | open (UX) |
 | 3 | RHOAI monitoring: no GPU metrics with DCGM exporter 4.9 | RHOAI (+ NVIDIA FYI) | workaround |
 | 4 | Red Hat build of OpenTelemetry: cert-manager not detected | OTel / RHOAI docs | workaround |
@@ -23,8 +23,10 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
   even when those DSC components are `Removed`. The CRDs don't exist, and for non-admin users the API
   answers 403 Forbidden (not 404). The dashboard logs "Unhandled error during Kube call: 403 … rayjobs.ray.io is forbidden".
 - **Expected:** hide or skip workload types whose component is not Managed.
-- **Workaround (deploy-lab):** `OdhDashboardConfig` `disableDistributedWorkloads: true` and
-  `disableKueue: true` (`student-content/templates/odh-dashboard/patch-odhdashboard.yaml`).
+- **Workaround:** none yet. Setting `OdhDashboardConfig` `disableDistributedWorkloads: true` and
+  `disableKueue: true` (`student-content/templates/odh-dashboard/patch-odhdashboard.yaml`) is applied
+  but does **not** hide the page (checked 2026-12-19 after refresh and re-login). TODO: find the flag
+  that controls the 3.6 Infrastructure page, or whether the dashboard needs a restart to pick it up.
 
 ## 2. Dashboard GPU utilization panel: "Bad Request" for non-admin users with Project = All
 - **Symptom:** *Metrics → LLM Utilization → GPU utilization* shows "Bad Request. The request or
