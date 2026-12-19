@@ -158,7 +158,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
       the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
       it. `llama-stack-image/` can still be removed.
-- [x] **Replace MinIO with S4** (deploy-lab branch `s4-migration`; `ocp5-rhoai36` in genaiops-helmcharts,
+- [x] **Replace MinIO with S4** (branch `ocp5-rhoai36` in deploy-lab, genaiops-helmcharts,
       genaiops-gitops, lab-instructions, lab-runner, backend). The S4 chart lives in
       `genaiops-helmcharts/charts/s4` (copied from the `s4` repo, plus a `buckets:` list with a
       bucket-creation hook Job and `namespaceOverride`).
@@ -169,6 +169,12 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         bucket connections → `http://s4.<ns>.svc.cluster.local:7480`; values key `minio:` → `s4:`.
       - genaiops-helmcharts: `charts/minio` removed, DSPA → `s4:7480`.
       - genaiops-gitops: `toolings/minio` → `toolings/s4` (`chart_path: charts/s4`).
+      - Tested 2026-12-19 as an in-place upgrade on the dev catalog cluster (`helm upgrade
+        --reset-then-reuse-values`, which keeps the automation's attendees/password): LokiStack Ready on S4,
+        guardrail detectors load their models from S4, 10/10 per-user `s4-credentials`, no `minio-secret` left.
+        In an upgrade, the old Loki ingesters can't flush their buffered logs to the removed MinIO, so a
+        few minutes of logs are lost and the last old ingester takes its full 10-minute grace period to
+        terminate. Fresh installs aren't affected.
       - Routes: UI `s4-<ns>.<domain>`, S3 API `s4-api-<ns>.<domain>` (was `minio-ui-…` / `minio-api-…`).
       - Webhooks: S4 bucket notifications (Buckets → bucket → Notifications), no restart needed.
       - [ ] Screenshots in lab-instructions: re-capture `4-ready-to-scale-201/images/minio-helm.png`,
