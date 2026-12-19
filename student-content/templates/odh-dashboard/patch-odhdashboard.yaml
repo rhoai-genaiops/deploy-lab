@@ -70,4 +70,4 @@ spec:
               oc patch OdhDashboardConfig odh-dashboard-config \
                 -n redhat-ods-applications \
                 --type merge \
-                -p '{"spec":{"dashboardConfig":{"disableKServeMetrics":false,"disableLMEval":false,"disableModelCatalog":false,"disableModelRegistry":false,"disableTracking":false,"genAiStudio":true,"modelAsService":true}}}'
+                -p '{"spec":{"dashboardConfig":{"disableDistributedWorkloads":true,"disableKueue":true,"disableKServeMetrics":false,"disableLMEval":false,"disableModelCatalog":false,"disableModelRegistry":false,"disableTracking":false,"genAiStudio":true,"modelAsService":true}}}'
