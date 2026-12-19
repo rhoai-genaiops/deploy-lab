@@ -142,3 +142,38 @@ Things to look at specifically:
 - [ ] Pipelines (DSPA) and the custom workbench image
 - [ ] MCP calendar OAuth flow (Keycloak)
 - [ ] Dashboard screenshots in general (3.6 UI changes)
+
+---
+
+## 7. Release and rollout plan (how this reaches the RHDP catalog)
+
+### How the RHDP catalog items consume this repo
+| Catalog item (agnosticv `agd_v2/ai501-genaiops-aws`) | Automation version (`rhpds/ai501-genaiops-automation`) | deploy-lab it clones |
+|---|---|---|
+| prod / test | `v1.0.0` tag (pinned in `common.yaml`), frozen | **deploy-lab `main`** (bare `git clone`, default branch) |
+| dev (`dev.yaml`, OCP 5) | automation `main` | `main` today; `ocp5-rhoai36` once the automation PR below is merged |
+
+Consequences:
+- ⚠️ **Do not merge `ocp5-rhoai36` into deploy-lab `main` until prod runs a newer automation
+  release.** Prod (automation `v1.0.0`) always clones deploy-lab `main`. Any push to `main` goes
+  straight into prod provisioning.
+- The automation variable `ocp4_workload_ai501_deploy_lab_repo_version` is set to `main` in
+  agnosticv `common.yaml`, which overrides role defaults, and the clone task never uses it. The
+  automation therefore gets a **new** variable, `ocp4_workload_ai501_deploy_lab_ref`, that agnosticv doesn't set.
+- Changes on automation `main` only reach dev. prod and test stay on the frozen `v1.0.0` tag.
+
+### Steps
+| # | Step | Repo | Who | Status |
+|---|---|---|---|---|
+| 1 | Push the `ocp5-rhoai36` branch | deploy-lab | us | ☐ |
+| 2 | From-scratch test on a clean OCP 5 cluster: `cluster-prep/` → `install.sh` | deploy-lab | us | ☐ |
+| 3 | Merge the automation PR (WIP draft): new `ocp4_workload_ai501_deploy_lab_ref` (default `ocp5-rhoai36`), `git clone -b`, role updated for RHOAI 3.6 | automation `main` | us | ☐ |
+| 4 | Provision the **dev** catalog item and iterate (fixes go to deploy-lab `ocp5-rhoai36`, no release needed) | deploy-lab / automation | us | ☐ |
+| 5 | Walk through the course exercises (section 6), update the course helm charts (section 5) | course repos | us | ☐ |
+| 6 | Cut a deploy-lab release tag (e.g. `v2.0.0`) from `ocp5-rhoai36` | deploy-lab | us | ☐ |
+| 7 | Set the `ocp4_workload_ai501_deploy_lab_ref` default to that tag, cut automation release (e.g. `v2.0.0`) | automation | us | ☐ |
+| 8 | agnosticv: bump the automation version in `common.yaml` to the new release **and** move the OCP 5 settings (`host_ocp4_installer_version: "5.0"`, OCP 5 installer URL, RHEL 10 bastion) from `dev.yaml` to `common.yaml`/`prod.yaml` | agnosticv | maintainers (no merge rights) | ☐ |
+| 9 | After prod runs the new automation: merge `ocp5-rhoai36` into deploy-lab `main` | deploy-lab | us | ☐ |
+| 10 | Optional cleanup: drop the unused `ocp4_workload_ai501_deploy_lab_repo_version` from agnosticv `common.yaml` | agnosticv | maintainers | ☐ |
+
+Until step 8 is done, keep deploy-lab `main` working on **OCP 4.20 / RHOAI 3.4**. Prod hotfixes still go to `main`.
