@@ -111,9 +111,11 @@ done
 
 log_step "Step 2/5: Installing shared toolings"
 helm dep up toolings
+# Helm waits for the S4 bucket hook job (Loki storage), hence the timeout.
 helm upgrade --install ai501-toolings toolings \
     --namespace "${NAMESPACE}" \
-    --create-namespace
+    --create-namespace \
+    --timeout 15m
 
 log_info "Configuring RHOAI monitoring (metrics + traces) on the DSCInitialization"
 # RHOAI 3.6 only deploys the data-science monitoring stack (Prometheus, OTel
@@ -147,9 +149,12 @@ oc patch opentelemetrycollectors.opentelemetry.io data-science-collector -n redh
 
 log_step "Step 3/5: Installing student content"
 log_info "Using cluster domain: ${CLUSTER_DOMAIN}"
+# Helm waits for the hook jobs that create the S4 bucket and upload the
+# guardrail detector models from Hugging Face, hence the timeout.
 helm upgrade --install ai501-student-content student-content \
     --namespace "${NAMESPACE}" \
     --create-namespace \
+    --timeout 30m \
     --set cluster_domain="${CLUSTER_DOMAIN}"
 
 #------------------------------------------------------------------------------

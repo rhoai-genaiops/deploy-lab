@@ -76,6 +76,8 @@ course exercises and fix what is still broken (see the tracking tables below).
 - GenAI playground config: `base_url` points to the new HTTPS endpoint.
 - `calendar-api-init` job: pod affinity added. It shares a RWO PVC with
   `calendar-api`, and before this it only worked when both pods landed on the same node.
+- `prompt-tracker` is no longer deployed (its templates were already fully commented out and are
+  removed; the source stays in `prompt-tracker/`).
 - Lab apps (`ai-orientation-app`, `exercise-app`, `prompt-tracker`): **no
   rebuild needed**. The orientation app reaches the models through the public Routes.
   exercise-app and prompt-tracker don't call the models.
@@ -137,7 +139,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       migration is done.
 - [ ] **simple-chat** source is not in this repo (image `quay.io/rhoai-genaiops/simple-chat:0.1`,
       a Llama Stack UI). Decide whether it moves to OGX or stays as is.
-- [ ] **MinIO replacement** (planned after the migration).
+- [x] **MinIO replacement**: done, see "Replace MinIO with S4" in 4b.
 - [ ] **Models-as-a-Service**: RHCL/Kuadrant is now installed. Enable
       `aigateway.modelsAsAService` + `dashboard.maasPortal` in the DSC when ready.
 - [x] Removed the commented NFD/NVIDIA templates from `operators/` and `toolings/`
@@ -156,8 +158,25 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
       the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
       it. `llama-stack-image/` can still be removed.
-- [ ] **Replace MinIO with S4** (`s4` repo). Covers student namespaces (bucket connections, DSPA),
-      guardrail detector storage, and the Loki storage in `toolings/templates/logging/`.
+- [x] **Replace MinIO with S4** (deploy-lab branch `s4-migration`; `ocp5-rhoai36` in genaiops-helmcharts,
+      genaiops-gitops, lab-instructions, lab-runner, backend). The S4 chart lives in
+      `genaiops-helmcharts/charts/s4` (copied from the `s4` repo, plus a `buckets:` list with a
+      bucket-creation hook Job and `namespaceOverride`).
+      - deploy-lab: the S4 manifests are **inlined** (rendered from that chart, no subchart/dependency):
+        Loki storage → `toolings/templates/logging/s4.yaml` in `openshift-logging` (generated keys);
+        guardrail models → `student-content/templates/guardrails/s4-detector-storage.yaml` in `ai501` + `upload-guardrail-detector-models`
+        hook Job (HF download + S3 upload); per-user `s4-credentials` secrets replace `minio-secret`;
+        bucket connections → `http://s4.<ns>.svc.cluster.local:7480`; values key `minio:` → `s4:`.
+      - genaiops-helmcharts: `charts/minio` removed, DSPA → `s4:7480`.
+      - genaiops-gitops: `toolings/minio` → `toolings/s4` (`chart_path: charts/s4`).
+      - Routes: UI `s4-<ns>.<domain>`, S3 API `s4-api-<ns>.<domain>` (was `minio-ui-…` / `minio-api-…`).
+      - Webhooks: S4 bucket notifications (Buckets → bucket → Notifications), no restart needed.
+      - [ ] Screenshots in lab-instructions: re-capture `4-ready-to-scale-201/images/minio-helm.png`,
+            `minio-helm-2.png`, `dspa-minio.png` (S4 in the Helm catalog), `guidellm-results.png`
+            (S4 Storage Browser), and add the new `5-grounded-ai/images/s4-webhook-1.png`,
+            `s4-webhook-2.png`, `s4-upload-pdf.gif` (referenced, not created yet).
+      - [ ] Merge genaiops-helmcharts to `main` so the chart is published (the toolings
+            ApplicationSet, the OpenShift console Helm repo and lab-runner all read `main`).
 - [ ] **Replace LiteMaaS (chapter 11) with RHOAI MaaS.** RHCL/Kuadrant is already installed; enable
       DSC `aigateway.modelsAsAService` + `dashboard.maasPortal`. deploy-lab `student-content/templates/litemaas/`
       would go away.

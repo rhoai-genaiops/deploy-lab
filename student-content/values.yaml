@@ -3,7 +3,9 @@ cluster_domain: apps.cluster.example.com  # example only, install.sh sets this f
 modelName: "llama32"
 attendees: 10
 common_password: thisisthepassword
-minio:
+# Buckets students create in their S4 instances (userN-canopy / userN-toolings).
+# A data connection secret is created for each bucket in both namespaces.
+s4:
   buckets:
     - name: pipeline
     - name: test-results

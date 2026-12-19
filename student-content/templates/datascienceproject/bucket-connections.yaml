@@ -1,5 +1,5 @@
 {{ $password := .Values.common_password }}
-{{ $buckets := .Values.minio.buckets}}
+{{ $buckets := .Values.s4.buckets }}
 {{ $attendees := (add1 .Values.attendees | int) }}
 {{- range $attendee := untilStep 1 $attendees 1 }}
 {{- range $bucket := $buckets }}
@@ -20,7 +20,7 @@ stringData:
   AWS_ACCESS_KEY_ID: user{{ $attendee}}
   AWS_SECRET_ACCESS_KEY: {{ $password | default "thisisthepassword" }}
   AWS_DEFAULT_REGION: wonderland
-  AWS_S3_ENDPOINT: http://minio-service.user{{ $attendee}}-canopy.svc.cluster.local:9000
+  AWS_S3_ENDPOINT: http://s4.user{{ $attendee}}-canopy.svc.cluster.local:7480
   AWS_S3_BUCKET: {{ $bucket.name }}
 # toolings namespace
 ---
@@ -40,7 +40,7 @@ stringData:
   AWS_ACCESS_KEY_ID: user{{ $attendee}}
   AWS_SECRET_ACCESS_KEY: {{ $password | default "thisisthepassword" }}
   AWS_DEFAULT_REGION: wonderland
-  AWS_S3_ENDPOINT: http://minio-service.user{{ $attendee}}-toolings.svc.cluster.local:9000
+  AWS_S3_ENDPOINT: http://s4.user{{ $attendee}}-toolings.svc.cluster.local:7480
   AWS_S3_BUCKET: {{ $bucket.name }}
 {{- end }}
 {{- end }}
