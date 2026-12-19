@@ -8,7 +8,7 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
 |---|---|---|---|
 | 1 | RHOAI dashboard: Infrastructure page | RHOAI | workaround (page hidden) |
 | 2 | RHOAI dashboard: GPU metrics with "All" projects | RHOAI | open (UX) |
-| 3 | RHOAI monitoring: no GPU metrics with DCGM exporter 4.7 | RHOAI (+ NVIDIA FYI) | open |
+| 3 | RHOAI monitoring: no GPU metrics with DCGM exporter 4.9 | RHOAI (+ NVIDIA FYI) | workaround |
 | 4 | Red Hat build of OpenTelemetry: cert-manager not detected | OTel / RHOAI docs | workaround |
 | 5 | KServe `llmisvc-controller-manager` caches missing AuthPolicy CRD | RHOAI | workaround |
 | 6 | NVIDIA GPU operator 26.7 default driver crash-loops on RHCOS 10 | NVIDIA | workaround |
@@ -36,10 +36,10 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
 - **Workaround:** select a project. (On AI501 students also see no GPU data in their own projects, since
   the GPU models run in `ai501`.)
 
-## 3. No GPU (DCGM) metrics in RHOAI monitoring with NVIDIA GPU operator 26.7 / DCGM exporter 4.7
+## 3. No GPU (DCGM) metrics in RHOAI monitoring with NVIDIA GPU operator 26.7 / DCGM exporter 4.9
 - **Symptom:** GPU charts are empty for everyone. `DCGM_FI_DEV_GPU_UTIL` doesn't exist in the
   data-science Prometheus, while vLLM metrics work.
-- **Cause:** DCGM exporter 4.7.0 (GPU operator v26.7) exports metrics with unit suffixes:
+- **Cause:** DCGM exporter 4.9.0 (image `dcgm-exporter:4.7.0-4.9.0`, the GPU operator v26.7 default) exports metrics with unit suffixes:
   `DCGM_FI_DEV_GPU_UTIL_RATIO`, `DCGM_FI_DEV_GPU_TEMP_CELSIUS`, `DCGM_FI_DEV_FB_USED_BYTES`,
   `DCGM_FI_DEV_SM_CLOCK_HERTZ`, `DCGM_FI_DEV_MEMORY_CLOCK_HERTZ`, `DCGM_FI_DEV_BOARD_POWER_WATTS`,
   `DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO`, … RHOAI 3.6's `data-science-collector` scrape job
@@ -51,8 +51,11 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
 - **Verified:** discovery and network are fine. The target allocator assigns both DCGM exporters, and
   `up=1` for both.
 - **Expected:** RHOAI accepts the new DCGM names (or both).
-- **Workaround:** open. Candidates: pin an older DCGM exporter image via the ClusterPolicy (`dcgmExporter.version`)
-  that still uses the legacy names (needs testing with the 26.7 operator and DCGM host engine).
+- **Workaround:** pin DCGM exporter **4.8.4** (`dcgm-exporter:4.6.1-4.8.4-distroless`), the last version with
+  legacy names, via ClusterPolicy `dcgmExporter.repository/image/version`. Tested on OCP 5.0.4 with GPU operator
+  26.7.3 and the DCGM 4.7.0 host engine: GPU utilization, temperature and memory reach the data-science Prometheus
+  for all GPUs. Applied by the automation role (`ocp4_workload_ai501_dcgm_exporter_version`) and
+  `cluster-prep/gpu/03-clusterpolicy.yaml`.
 
 ## 4. OpenTelemetry operator doesn't detect cert-manager on OpenShift 5, so RHOAI monitoring never becomes Ready
 - **Symptom:** `Monitoring` CR `Ready=False`: "admission webhook vopentelemetrycollectorcreateupdatebeta.kb.io

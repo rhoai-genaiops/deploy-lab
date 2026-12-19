@@ -16,6 +16,12 @@ spec:
   dcgm:
     enabled: true
   dcgmExporter:
+    # DCGM exporter 4.9.0 (GPU operator 26.7 default) renamed metrics with unit
+    # suffixes (DCGM_FI_DEV_GPU_UTIL_RATIO, ...). RHOAI 3.6 only keeps the legacy
+    # names, so pin the last exporter that still uses them (see RHOAI36-KNOWN-ISSUES.md #3).
+    repository: nvcr.io/nvidia/k8s
+    image: dcgm-exporter
+    version: 4.6.1-4.8.4-distroless
     config:
       name: ""
     enabled: true
