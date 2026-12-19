@@ -23,6 +23,16 @@ course exercises and fix what is still broken (see the tracking tables below).
   (`argocdClusterConfigNamespaces`, filled in by `install.sh`). Before, it was an
   `oc patch`, which conflicts with Helm 4 server-side apply on re-runs.
 
+- **Operator versions are pinned.** All Subscriptions use `installPlanApproval: Manual`
+  plus a `startingCSV` from `operators/values.yaml` → `pinnedOperators`. The
+  `installplan-approver` hook job approves only the InstallPlans that install those exact CSVs,
+  so OLM updates (e.g. RHOAI 3.6.0 → 3.6.1) stay unapproved and can't change a lab during a
+  delivery. (During testing, Logging/Loki auto-updated 6.7.1 → 6.7.2 within hours.)
+  **To bump an operator:** change its CSV in `pinnedOperators` and re-run `install.sh` (or
+  `helm upgrade` the `ai501-base` release). The job approves the pending InstallPlan for the new
+  CSV. If OLM has already moved past that version in the channel, approve the plan by hand
+  (`oc get installplan -n <ns>`).
+
 ### RHOAI configuration (`toolings/`)
 - DataScienceCluster rewritten for **DSC v3**: `modelregistry` became `aiHub`,
   `feastoperator` became `data.featureStore`, and `llamastackoperator` became

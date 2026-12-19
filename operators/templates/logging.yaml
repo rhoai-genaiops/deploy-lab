@@ -29,7 +29,7 @@ metadata:
   namespace: openshift-logging
 spec:
   channel: stable-6.7
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "cluster-logging") | nindent 2 }}
   name: cluster-logging
   source: redhat-operators
   sourceNamespace: openshift-marketplace
@@ -51,7 +51,7 @@ metadata:
   namespace: openshift-operators-redhat
 spec:
   channel: stable-6.7
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "loki-operator") | nindent 2 }}
   name: loki-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace

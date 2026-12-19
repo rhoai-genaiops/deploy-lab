@@ -38,7 +38,7 @@ metadata:
   namespace: keycloak
 spec:
   channel: {{ .Values.keycloak.channel }}
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "rhbk-operator") | nindent 2 }}
   name: rhbk-operator
   source: rhbk-catalog
   sourceNamespace: keycloak

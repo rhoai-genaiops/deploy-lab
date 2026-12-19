@@ -10,7 +10,7 @@ metadata:
   namespace: openshift-operators
 spec:
   channel: stable
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "kubernetes-imagepuller-operator") | nindent 2 }}
   name: kubernetes-imagepuller-operator
   source: community-operators
   sourceNamespace: openshift-marketplace

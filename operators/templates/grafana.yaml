@@ -6,7 +6,7 @@ metadata:
   namespace: openshift-operators
 spec:
   channel: v5
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "grafana-operator") | nindent 2 }}
   name: grafana-operator
   source: community-operators
   sourceNamespace: openshift-marketplace

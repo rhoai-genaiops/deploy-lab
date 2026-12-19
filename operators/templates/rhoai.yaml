@@ -19,7 +19,7 @@ metadata:
   namespace: redhat-ods-operator
 spec:
   channel: stable-3.6
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "rhods-operator") | nindent 2 }}
   name: rhods-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace

@@ -64,9 +64,13 @@ attendees=$(grep attendees "${SCRIPT_DIR}/student-content/values.yaml" | cut -d'
 ARGOCD_NS=$(for ((i=1; i<=attendees; i++)); do printf 'user%s-toolings\n' "$i"; done | paste -sd, -)
 log_info "ArgoCD cluster-config namespaces: ${ARGOCD_NS}"
 
+# Subscriptions use Manual approval; the chart's installplan-approver hook job
+# approves only the pinned versions (operators/values.yaml -> pinnedOperators)
+# and helm waits for it, hence the longer timeout.
 helm upgrade --install ai501-base operators \
     --namespace "${NAMESPACE}" \
     --create-namespace \
+    --timeout 25m \
     --set-string argocdClusterConfigNamespaces="${ARGOCD_NS//,/\\,}"
 
 log_info "Wait for all operators to reach Succeeded"

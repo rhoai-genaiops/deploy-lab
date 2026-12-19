@@ -22,7 +22,7 @@ metadata:
   namespace: kuadrant-system
 spec:
   channel: stable-1.5
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "rhcl-operator") | nindent 2 }}
   name: rhcl-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace

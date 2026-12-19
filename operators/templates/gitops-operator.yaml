@@ -15,7 +15,7 @@ metadata:
   namespace: openshift-gitops-operator
 spec:
   channel: latest
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "openshift-gitops-operator") | nindent 2 }}
   name: openshift-gitops-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
