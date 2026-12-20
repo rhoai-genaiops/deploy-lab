@@ -25,12 +25,3 @@ spec:
   name: opentelemetry-product
   source: redhat-operators
   sourceNamespace: openshift-marketplace
-  config:
-    env:
-      # The operator does not detect cert-manager on OpenShift 5 by itself
-      # ("Cert-Manager is not available to the operator"). RHOAI 3.6's
-      # data-science-collector uses target-allocator mTLS via cert-manager, so
-      # without this the OTel webhook rejects it and RHOAI monitoring never
-      # becomes Ready. cert-manager is a lab prerequisite.
-      - name: CERT_MANAGER_AVAILABILITY
-        value: "1"

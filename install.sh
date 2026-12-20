@@ -49,6 +49,34 @@ wait_until() {
     done
 }
 
+# The OpenTelemetry operator checks for cert-manager only when its pods start,
+# and on a freshly installed cluster that check fails ("Cert-Manager is not
+# available to the operator") and sticks. RHOAI 3.6's data-science-collector
+# uses target-allocator mTLS via cert-manager, so without this the OTel webhook
+# rejects it and RHOAI monitoring never becomes Ready. Restart the operator pods
+# once everything is installed and check that every pod detected cert-manager.
+restart_otel_operator() {
+    local ns=openshift-opentelemetry-operator sel=app.kubernetes.io/name=opentelemetry-operator
+    for attempt in 1 2 3; do
+        oc delete pod -n "$ns" -l "$sel" --wait=true
+        wait_until "OpenTelemetry operator pods ready" \
+            oc wait pod -n "$ns" -l "$sel" --for=condition=Ready --timeout=10s
+        sleep 15
+        local ok=true
+        for p in $(oc get pods -n "$ns" -l "$sel" -o name); do
+            oc logs -n "$ns" "$p" | grep -q "Cert-Manager is available" || ok=false
+        done
+        if $ok; then
+            log_info "OpenTelemetry operator detected cert-manager"
+            return 0
+        fi
+        log_info "OpenTelemetry operator did not detect cert-manager (attempt ${attempt}), restarting again"
+        sleep 30
+    done
+    echo "[ERROR] The OpenTelemetry operator does not detect cert-manager; RHOAI monitoring will not work"
+    return 1
+}
+
 # Wait until every Subscription in the given namespaces has an installed CSV
 # in phase Succeeded. (A plain "oc wait csv --all" fails right away when the
 # CSVs have not been created yet.)
@@ -95,6 +123,9 @@ log_info "Wait for all operators to reach Succeeded"
 wait_for_operators openshift-operators redhat-ods-operator openshift-operators-redhat \
     openshift-logging openshift-gitops-operator openshift-opentelemetry-operator \
     openshift-tempo-operator keycloak gitea-operator kuadrant-system
+
+log_info "Restarting the OpenTelemetry operator so it detects cert-manager"
+restart_otel_operator
 
 log_info "Enabling OpenShift Pipelines and GitOps console plugins"
 for plugin in pipelines-console-plugin gitops-plugin; do

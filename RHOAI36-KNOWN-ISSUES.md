@@ -59,17 +59,19 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
   for all GPUs. Applied by the automation role (`ocp4_workload_ai501_dcgm_exporter_version`) and
   `cluster-prep/gpu/03-clusterpolicy.yaml`.
 
-## 4. OpenTelemetry operator doesn't detect cert-manager on OpenShift 5, so RHOAI monitoring never becomes Ready
+## 4. OpenTelemetry operator doesn't detect cert-manager on a freshly installed cluster, so RHOAI monitoring never becomes Ready
 - **Symptom:** `Monitoring` CR `Ready=False`: "admission webhook vopentelemetrycollectorcreateupdatebeta.kb.io
-  denied the request: mTLS is enabled with useCertManager but cert-manager is not available".
-  Without the collector, no RHOAI metrics or traces (and the AI501 automation failed at its collector wait).
-- **Cause:** the operator (0.158.0, both the 202611240509 and 202612181007 builds) logs "Cert-Manager is
-  not available to the operator" even with cert-manager installed and full RBAC on certificates, issuers and
-  certificaterequests. Restarting doesn't help. RHOAI's collector enables target-allocator mTLS, where
-  `useCertManager` defaults to true.
-- **Workaround (deploy-lab):** set `CERT_MANAGER_AVAILABILITY=1` on the OTel Subscription
-  (`operators/templates/otel.yaml`). The operator then uses cert-manager and RHOAI's collector deploys with
-  cert-manager-issued certificates.
+  denied the request: mTLS is enabled with useCertManager but cert-manager is not available". Without the
+  collector, no RHOAI metrics or traces. The AI501 automation failed at its collector wait in 3 of 4 runs.
+- **Cause:** the operator (0.158.0, both builds tested) checks for cert-manager only when its pods start. On a
+  fresh install that check fails ("Cert-Manager is not available to the operator"), most likely because its
+  RBAC is still being created, and the result sticks until the pod restarts. A pod started later detects
+  cert-manager fine. RHOAI's collector enables target-allocator mTLS, where `useCertManager` defaults to true.
+- **Not a fix:** setting `CERT_MANAGER_AVAILABILITY=1` on the Subscription (the config dump still shows `0`).
+  `oc rollout restart` doesn't help either: OLM reverts the deployment change, so the pods are not replaced.
+- **Workaround (deploy-lab and automation):** after the operators are installed, delete the OTel operator pods
+  (`app.kubernetes.io/name=opentelemetry-operator`) and check that every new pod logs
+  "Cert-Manager is available to the operator" (`install.sh` `restart_otel_operator`, role tasks).
 
 ## 5. `llmisvc-controller-manager` caches "AuthPolicy CRD not available"
 - **Symptom:** after installing Red Hat Connectivity Link *after* RHOAI, LLMInferenceServices stay
