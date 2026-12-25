@@ -1,0 +1,137 @@
+{{- /*
+Model storage for the guardrail detectors, served by the s4-guardrails
+subchart (see values.yaml). S4 keeps object metadata in its own database, so
+models can't be written to its volume directly: a hook Job downloads them from
+Hugging Face and uploads them through the S3 API.
+The secret key is generated on first install and kept stable with lookup.
+*/ -}}
+{{- $ns := "ai501" }}
+{{- $endpoint := printf "http://s4-guardrail-detectors.%s.svc.cluster.local:7480" $ns }}
+{{- $secretKey := randAlphaNum 24 }}
+{{- with (lookup "v1" "Secret" $ns "s4-guardrails-credentials") }}
+{{- $secretKey = index .data "AWS_SECRET_ACCESS_KEY" | b64dec }}
+{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s4-guardrails-credentials
+  namespace: {{ $ns }}
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: detectors
+  AWS_SECRET_ACCESS_KEY: {{ $secretKey | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s4-data-connection-detector-models
+  namespace: {{ $ns }}
+  labels:
+    opendatahub.io/dashboard: 'true'
+    opendatahub.io/managed: 'true'
+  annotations:
+    opendatahub.io/connection-type: s3
+    openshift.io/display-name: S4 Data Connection - Guardrail Detector Models
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: detectors
+  AWS_SECRET_ACCESS_KEY: {{ $secretKey | quote }}
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_S3_BUCKET: huggingface
+  AWS_S3_ENDPOINT: {{ $endpoint }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-guardrail-detector-models
+  namespace: {{ $ns }}
+  annotations:
+    # Runs after the s4-guardrails bucket job (weight 0) has created the bucket.
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "5"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 10Gi
+      containers:
+        - name: upload
+          image: registry.access.redhat.com/ubi9/python-312:latest
+          env:
+            - name: MODELS
+              value: >-
+                ibm-granite/granite-guardian-hap-125m
+                protectai/deberta-v3-base-prompt-injection-v2
+                papluca/xlm-roberta-base-language-detection
+            - name: BUCKET
+              value: huggingface
+            - name: AWS_ENDPOINT_URL
+              value: {{ $endpoint }}
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: s4-guardrails-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: s4-guardrails-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+            - name: HF_HOME
+              value: /work/hf-cache
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              pip install --quiet --no-cache-dir --disable-pip-version-check boto3 huggingface_hub
+              python3 - <<'PY'
+              import os, time
+              import boto3
+              from huggingface_hub import snapshot_download
+
+              s3 = boto3.client("s3")
+              bucket = os.environ["BUCKET"]
+              for attempt in range(60):
+                  try:
+                      s3.head_bucket(Bucket=bucket)
+                      break
+                  except Exception as e:
+                      print(f"waiting for bucket {bucket}: {e}")
+                      time.sleep(5)
+              else:
+                  raise SystemExit(f"bucket {bucket} not available")
+
+              for repo in os.environ["MODELS"].split():
+                  name = repo.split("/")[-1]
+                  if s3.list_objects_v2(Bucket=bucket, Prefix=f"{name}/config.json").get("KeyCount"):
+                      print(f"already uploaded: {name}")
+                      continue
+                  print(f"downloading {repo}")
+                  local = snapshot_download(repo, local_dir=f"/work/models/{name}")
+                  for root, _, files in os.walk(local):
+                      if "/.cache" in root or root.endswith(".cache"):
+                          continue
+                      for f in files:
+                          path = os.path.join(root, f)
+                          key = f"{name}/{os.path.relpath(path, local)}"
+                          s3.upload_file(path, bucket, key)
+                  print(f"uploaded: {name}")
+              PY
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          volumeMounts:
+            - name: work
+              mountPath: /work

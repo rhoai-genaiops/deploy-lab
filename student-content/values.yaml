@@ -1,10 +1,25 @@
 ---
-cluster_domain: apps.cluster-pwjcv.pwjcv.sandbox1619.opentlc.com
+cluster_domain: apps.cluster.example.com  # example only, install.sh sets this from the cluster ingress config
 modelName: "llama32"
 attendees: 10
 common_password: thisisthepassword
-minio:
+# Buckets students create in their S4 instances (userN-canopy / userN-toolings).
+# A data connection secret is created for each bucket in both namespaces.
+s4:
   buckets:
     - name: pipeline
     - name: test-results
     - name: documents
+# Prefix of the LLMInferenceServiceConfig presets shipped by RHOAI (v3-6-0 for RHOAI 3.6.0)
+llmisvcPresetPrefix: v3-6-0
+
+# EvalHub (TrustyAI evaluation service) for all users: one multi-tenant
+# instance in redhat-ods-applications, each userN-canopy project is a tenant.
+# Providers must match an evalhub-provider-name ConfigMap shipped by RHOAI
+# (garak-kfp also needs a pipeline server + object storage per tenant).
+evalhub:
+  enabled: true
+  providers:
+    - garak
+    - lm-evaluation-harness
+    - ragas

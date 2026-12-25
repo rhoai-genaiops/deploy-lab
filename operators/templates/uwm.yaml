@@ -1,4 +1,6 @@
 ---
+# Owned by this chart only. Don't patch it from install.sh or the automation:
+# with Helm 4 (server-side apply) that makes later upgrades fail with a field conflict.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -9,3 +11,6 @@ data:
     prometheus:
       logLevel: debug
       retention: 15d
+    alertmanager:
+      enabled: true
+      enableAlertmanagerConfig: true

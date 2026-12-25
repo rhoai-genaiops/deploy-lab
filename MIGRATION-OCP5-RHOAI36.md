@@ -1,0 +1,257 @@
+# Migration: OpenShift 4.20 / RHOAI 3.4 → OpenShift 5 / RHOAI 3.6
+
+Working branch: `ocp5-rhoai36`. Test cluster: OCP 5.0.4, RHOAI 3.6.0.
+
+Status: `install.sh` deploys the whole lab cleanly on OCP 5 / RHOAI 3.6. All
+models serve and the lab apps work end to end. **Next phase:** go through the
+course exercises and fix what is still broken (see the tracking tables below).
+
+---
+
+## 1. What changed in deploy-lab (done)
+
+### Platform / operators (`operators/`)
+- RHOAI channel `stable-3.4` → `stable-3.6`.
+- Logging + Loki `stable-6.2` → `stable-6.7` (only channel on OCP 5).
+- **Keycloak (rhbk-operator) is not in the OCP 5 `redhat-operators` catalog.** It is
+  installed from the RHDP 4.22 catalog snapshot (`operators/values.yaml` → `keycloak.catalogImage`).
+- **Red Hat Connectivity Link (RHCL / Kuadrant) added.** RHOAI 3.6 needs it for
+  LLMInferenceService models that appear in the dashboard (they get an
+  HTTPRoute on `data-science-gateway` plus a Kuadrant `AuthPolicy`). It is also the
+  base for Models-as-a-Service.
+- Argo CD `ARGOCD_CLUSTER_CONFIG_NAMESPACES` now comes from the chart
+  (`argocdClusterConfigNamespaces`, filled in by `install.sh`). Before, it was an
+  `oc patch`, which conflicts with Helm 4 server-side apply on re-runs.
+
+- **Operator versions are pinned.** All Subscriptions use `installPlanApproval: Manual`
+  plus a `startingCSV` from `operators/values.yaml` → `pinnedOperators`. The
+  `installplan-approver` hook job approves only the InstallPlans that install those exact CSVs,
+  so OLM updates (e.g. RHOAI 3.6.0 → 3.6.1) stay unapproved and can't change a lab during a
+  delivery. (During testing, Logging/Loki auto-updated 6.7.1 → 6.7.2 within hours.)
+  **To bump an operator:** change its CSV in `pinnedOperators` and re-run `install.sh` (or
+  `helm upgrade` the `ai501-base` release). The job approves the pending InstallPlan for the new
+  CSV. If OLM has already moved past that version in the channel, approve the plan by hand
+  (`oc get installplan -n <ns>`).
+
+### RHOAI configuration (`toolings/`)
+- DataScienceCluster rewritten for **DSC v3**: `modelregistry` became `aiHub`,
+  `feastoperator` became `data.featureStore`, and `llamastackoperator` became
+  **`ogx`**. `trainingoperator` is gone.
+- RHOAI monitoring stack (Prometheus, OTel collector, Tempo) is only deployed when
+  DSCI `spec.monitoring.metrics/traces.storage` is set. `install.sh` patches
+  the operator-created DSCI.
+- `fix-rhoai-monitoring` job removed. Its CA-bundle fix (RHOAIENG-49388) is not
+  needed on 3.6. The collector memory bump (1Gi) moved to `install.sh`.
+- Local htpasswd auth: added `admin` user with cluster-admin
+  (`toolings/templates/oauth/`). The cluster login is htpasswd only.
+
+### Lab content (`student-content/`)
+- `cluster_domain` is detected by `install.sh` from the ingress config.
+- **Models moved from InferenceService to LLMInferenceService** (`llama-32`,
+  `llama-32-fp8`, `tinyllama-1b-cpu`). They use the RHOAI built-in vLLM presets
+  (CUDA, and CPU for TinyLlama), so the custom ServingRuntimes are gone.
+  - Endpoints are **HTTPS on port 8000**:
+    `https://<name>-kserve-workload-svc.ai501.svc.cluster.local:8000`.
+    The certificates are signed by the **OpenShift service CA**. In-cluster clients trust it
+    with `SSL_CERT_FILE=/var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt`.
+  - Public Routes (`llama32-ai501`, `llama32-fp8-ai501`, `tinyllama-ai501`) use
+    `reencrypt`, so their URLs are unchanged.
+  - `llama-32-fp8` no longer uses `--dtype=half`. With vLLM 0.31 it produced
+    garbage (`!!!!`); it now runs in the model's native bfloat16.
+  - GPU models use `rolloutStrategy: maxSurge 0` (1 GPU per node, otherwise
+    rollouts hang).
+  - The CPU preset name is versioned: `values.yaml` → `llmisvcPresetPrefix: v3-6-0`
+    (**update on every RHOAI upgrade**).
+- Keycloak CRs moved from `k8s.keycloak.org/v2alpha1` (deprecated) to `v2beta1`.
+- Keycloak `spec.ingress.enabled: false`. The operator's Ingress created a second, passthrough
+  route for `sso.<domain>` serving the internal service-CA cert. Whichever route was created first
+  won, so MCP calendar OAuth sometimes hit an untrusted certificate. Only the chart's reencrypt route remains.
+- **EvalHub enabled for all users** (`student-content/templates/evalhub/`, `values.yaml` → `evalhub`): one
+  multi-tenant `EvalHub` (`trustyai.opendatahub.io/v1`, SQLite, MLflow tracking) in `redhat-ods-applications`,
+  with every `userN-canopy` labelled `evalhub.trustyai.opendatahub.io/tenant`. Providers: garak,
+  lm-evaluation-harness, ragas. On RHOAI 3.6 the operator creates all RBAC and per-tenant setup, and the
+  dashboard's `eval-hub-ui` reaches the API, so the RBAC, NetworkPolicy and image-patching workarounds from
+  the rhai-features-workshop setup aren't needed. `garak-kfp` is left out (needs a pipeline server +
+  object storage per tenant).
+- Llama Stack RBAC: `llamastack.io/llamastackdistributions` became `ogx.io/ogxservers`.
+- ModelRegistry: `oauthProxy` became `kubeRBACProxy`.
+- MLflow: custom image override removed. Uses the RHOAI image (MLflow 3.17).
+- NeMo Guardrails: custom image override (`hf_classifier_v13`) removed. Uses the RHOAI default.
+- Image puller: Llama Stack 3.4 image replaced by the stock OGX core image, and the
+  NeMo image replaced by the RHOAI default.
+- `simple-chat`: points to the new HTTPS endpoints and trusts the service CA.
+- GenAI playground config: `base_url` points to the new HTTPS endpoint.
+- `calendar-api-init` job: pod affinity added. It shares a RWO PVC with
+  `calendar-api`, and before this it only worked when both pods landed on the same node.
+- `prompt-tracker` is no longer deployed (its templates were already fully commented out and are
+  removed; the source stays in `prompt-tracker/`).
+- Lab apps (`ai-orientation-app`, `exercise-app`, `prompt-tracker`): **no
+  rebuild needed**. The orientation app reaches the models through the public Routes.
+  exercise-app and prompt-tracker don't call the models.
+
+---
+
+## 2. Cluster prerequisites (provided by the lab automation, NOT install.sh)
+
+Reference manifests and scripts are in [`cluster-prep/`](cluster-prep/README.md): GPU
+machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
+
+- cert-manager operator.
+- GPU nodes, tainted as the model definitions expect:
+  - 2 × A10G (`g5.2xlarge`): taint `nvidia.com/gpu=g5:NoSchedule` (llama-32, llama-32-fp8)
+  - 1 × T4 (`g4dn.2xlarge`): taint `nvidia.com/gpu=g4dn:NoSchedule` (docling)
+- NFD and the NVIDIA GPU operator.
+  - ⚠️ **On RHCOS 10 the GPU operator's default driver (595.91.07) crash-loops**
+    (`modprobe i2c_core` fails; i2c is built into the RHEL 10 kernel). Fix: set the
+    ClusterPolicy `driver.version: 620.70.10` (repository `nvcr.io/nvidia`, image
+    `driver`). Tell the lab automation owners.
+- Enough CPU: TinyLlama (CPU) requests 6 cores. The test cluster needed a 6th
+  worker (`m5a.4xlarge`).
+- `machineset.sh` in this repo sets taints like `NVIDIA-A10G-SHARED`, which do **not**
+  match the `g5` / `g4dn` taints the lab uses.
+
+---
+
+## 3. Known gotchas
+- If RHCL is installed **after** RHOAI, restart `llmisvc-controller-manager` in
+  `redhat-ods-applications`. It caches "AuthPolicy CRD missing", and models
+  stay `GatewayPreconditionNotMet`. (Not an issue on a fresh `install.sh` run.)
+- Helm 4 uses server-side apply. Don't `oc patch` fields that a chart owns, or the next
+  `helm upgrade` fails with a field conflict. Fixed so far: the GitOps subscription env (now a chart
+  value) and the `user-workload-monitoring-config` alertmanager settings (now in `operators/templates/uwm.yaml`).
+- **OpenTelemetry operator pods are restarted after install** (`install.sh` `restart_otel_operator`,
+  automation role). The operator checks for cert-manager only when its pods start; on a fresh install that
+  fails and sticks, so RHOAI's `data-science-collector` is rejected and RHOAI monitoring never becomes Ready.
+  See RHOAI36-KNOWN-ISSUES.md #4. (An earlier `CERT_MANAGER_AVAILABILITY=1` attempt was ineffective and is removed.)
+- GPU LLMInferenceServices use `rolloutStrategy: maxSurge 0 / maxUnavailable 1` (1 GPU per
+  node). Side effect: their `Ready` condition turns True while the pod is still pulling the model
+  image. Check the pods (`oc get pods -n ai501 -l kserve.io/component=workload`), not only
+  the LLMInferenceService status. Routes have no backend until the pods are ready.
+- The GitOps operator logs "object has been modified" / "already exists" errors and Argo CD pods
+  crash-loop ("argocd-secret not found") for a few minutes while it creates 10 instances at once.
+  This resolves by itself.
+- The DSC shows `False` for components set to `Removed` and for optional KServe
+  add-ons (confidential containers, wide-EP / LeaderWorkerSet). This is expected.
+
+---
+
+## 4. TODO: side tasks
+- [ ] **custom-codeserver**: rebuild on the new code-server base image, re-check
+      `requirements.txt` / `frozen-requirements.txt` (kfp versions vs RHOAI 3.6
+      pipelines), and bump the tag in `toolings/templates/custom-workbench/imagestream.yaml`.
+- [ ] **llama-stack-image/**: no longer used (OGX default image). Remove once the
+      migration is done.
+- [ ] **simple-chat** source is not in this repo (image `quay.io/rhoai-genaiops/simple-chat:0.1`,
+      a Llama Stack UI). Decide whether it moves to OGX or stays as is.
+- [x] **MinIO replacement**: done, see "Replace MinIO with S4" in 4b.
+- [ ] **Models-as-a-Service**: RHCL/Kuadrant is now installed. Enable
+      `aigateway.modelsAsAService` + `dashboard.maasPortal` in the DSC when ready.
+- [x] Removed the commented NFD/NVIDIA templates from `operators/` and `toolings/`
+      (GPU reference manifests now live in `cluster-prep/gpu/`).
+- [x] **From-scratch test** on a clean OCP 5.0.4 cluster (2026-12-19): `cluster-prep/remove-rhdp-keycloak.sh`
+      → `cluster-prep/gpu/*` → `install.sh`. Fixed along the way: `install.sh` not executable,
+      OTel operator not detecting cert-manager (fixed by restarting its pods after install), unbounded waits (now
+      `WAIT_TIMEOUT`, default 30 min). All models, routes, simple-chat and the orientation app work
+      end to end. The installplan-approver approved all 13 pinned operators.
+
+## 4b. Planned course changes (after deploy-lab works as is)
+Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, `genaiops-gitops`,
+`canopy-evals`, `s4`.
+
+- [ ] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),
+      guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
+      the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
+      it. `llama-stack-image/` can still be removed.
+- [x] **Replace MinIO with S4** (branch `ocp5-rhoai36` in deploy-lab, genaiops-helmcharts,
+      genaiops-gitops, lab-instructions, lab-runner, backend). The S4 chart lives in
+      `genaiops-helmcharts/charts/s4` (copied from the `s4` repo, plus a `buckets:` list with a
+      bucket-creation hook Job and `namespaceOverride`).
+      - deploy-lab: the S4 manifests are **inlined** (rendered from that chart, no subchart/dependency):
+        Loki storage → `toolings/templates/logging/s4.yaml` in `openshift-logging` (generated keys);
+        guardrail models → `student-content/templates/guardrails/s4-detector-storage.yaml` in `ai501` + `upload-guardrail-detector-models`
+        hook Job (HF download + S3 upload); per-user `s4-credentials` secrets replace `minio-secret`;
+        bucket connections → `http://s4.<ns>.svc.cluster.local:7480`; values key `minio:` → `s4:`.
+      - genaiops-helmcharts: `charts/minio` removed, DSPA → `s4:7480`.
+      - genaiops-gitops: `toolings/minio` → `toolings/s4` (`chart_path: charts/s4`).
+      - Tested 2026-12-19 as an in-place upgrade on the dev catalog cluster (`helm upgrade
+        --reset-then-reuse-values`, which keeps the automation's attendees/password): LokiStack Ready on S4,
+        guardrail detectors load their models from S4, 10/10 per-user `s4-credentials`, no `minio-secret` left.
+        In an upgrade, the old Loki ingesters can't flush their buffered logs to the removed MinIO, so a
+        few minutes of logs are lost and the last old ingester takes its full 10-minute grace period to
+        terminate. Fresh installs aren't affected.
+      - Routes: UI `s4-<ns>.<domain>`, S3 API `s4-api-<ns>.<domain>` (was `minio-ui-…` / `minio-api-…`).
+      - Webhooks: S4 bucket notifications (Buckets → bucket → Notifications), no restart needed.
+      - [ ] Screenshots in lab-instructions: re-capture `4-ready-to-scale-201/images/minio-helm.png`,
+            `minio-helm-2.png`, `dspa-minio.png` (S4 in the Helm catalog), `guidellm-results.png`
+            (S4 Storage Browser), and add the new `5-grounded-ai/images/s4-webhook-1.png`,
+            `s4-webhook-2.png`, `s4-upload-pdf.gif` (referenced, not created yet).
+      - [ ] Merge genaiops-helmcharts to `main` so the chart is published (the toolings
+            ApplicationSet, the OpenShift console Helm repo and lab-runner all read `main`).
+- [ ] **Replace LiteMaaS (chapter 11) with RHOAI MaaS.** RHCL/Kuadrant is already installed; enable
+      DSC `aigateway.modelsAsAService` + `dashboard.maasPortal`. deploy-lab `student-content/templates/litemaas/`
+      would go away.
+- [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
+- [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
+- [ ] **Slides** that cover Llama Stack.
+
+## 5. TODO: course helm charts (other repos)
+| Repo / chart | Change needed | Status |
+|---|---|---|
+| genaiops-helmcharts | LlamaStackDistribution → `ogx.io/v1beta1` OGXServer (new schema: `providers`, `resources.models`, `storage`) | ☐ |
+| genaiops-helmcharts / frontend / backend / mcp | Model URLs `http://llama-32-predictor.ai501.svc.cluster.local:8080` → `https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000` (+ trust service CA) | ☐ |
+| any chart deploying models | InferenceService + ServingRuntime → LLMInferenceService | ☐ |
+| any chart using ModelRegistry | `oauthProxy` → `kubeRBACProxy` | ☐ |
+| canopy charts (frontend/backend) | verify against OGX endpoints | ☐ |
+
+## 6. Exercise walkthrough tracking
+Fill this in while going through the course on the new cluster.
+
+| Module / exercise | Works? | Screenshots to update | Instruction changes | Notes |
+|---|---|---|---|---|
+| | | | | |
+
+Things to look at specifically:
+- [ ] GenAI Studio / playground with the new HTTPS `base_url` (`playground-config.yaml`)
+- [ ] OGX (former Llama Stack) exercises: API/client differences
+- [ ] NeMo Guardrails with the RHOAI default image (was a custom `hf_classifier_v13` build; the reason is unknown)
+- [ ] MLflow 3.17 UI and tracking API
+- [ ] Model registry / model catalog (AI Hub) UI and the custom catalog source job
+- [ ] Model serving UI: models are now LLMInferenceService (llm-d)
+- [ ] Pipelines (DSPA) and the custom workbench image
+- [ ] MCP calendar OAuth flow (Keycloak)
+- [ ] Dashboard screenshots in general (3.6 UI changes)
+
+---
+
+## 7. Release and rollout plan (how this reaches the RHDP catalog)
+
+### How the RHDP catalog items consume this repo
+| Catalog item (agnosticv `agd_v2/ai501-genaiops-aws`) | Automation version (`rhpds/ai501-genaiops-automation`) | deploy-lab it clones |
+|---|---|---|
+| prod / test | `v1.0.0` tag (pinned in `common.yaml`), frozen | **deploy-lab `main`** (bare `git clone`, default branch) |
+| dev (`dev.yaml`, OCP 5) | automation `main` | `main` today; `ocp5-rhoai36` once the automation PR below is merged |
+
+Consequences:
+- ⚠️ **Do not merge `ocp5-rhoai36` into deploy-lab `main` until prod runs a newer automation
+  release.** Prod (automation `v1.0.0`) always clones deploy-lab `main`. Any push to `main` goes
+  straight into prod provisioning.
+- The automation variable `ocp4_workload_ai501_deploy_lab_repo_version` is set to `main` in
+  agnosticv `common.yaml`, which overrides role defaults, and the clone task never uses it. The
+  automation therefore gets a **new** variable, `ocp4_workload_ai501_deploy_lab_ref`, that agnosticv doesn't set.
+- Changes on automation `main` only reach dev. prod and test stay on the frozen `v1.0.0` tag.
+
+### Steps
+| # | Step | Repo | Who | Status |
+|---|---|---|---|---|
+| 1 | Push the `ocp5-rhoai36` branch | deploy-lab | us | ☐ |
+| 2 | From-scratch test on a clean OCP 5 cluster: `cluster-prep/` → `install.sh` | deploy-lab | us | ☐ |
+| 3 | Merge the automation PR (WIP draft): new `ocp4_workload_ai501_deploy_lab_ref` (default `ocp5-rhoai36`), `git clone -b`, role updated for RHOAI 3.6 | automation `main` | us | ☐ |
+| 4 | Provision the **dev** catalog item and iterate (fixes go to deploy-lab `ocp5-rhoai36`, no release needed) | deploy-lab / automation | us | ☐ |
+| 5 | Walk through the course exercises (section 6), update the course helm charts (section 5) | course repos | us | ☐ |
+| 6 | Cut a deploy-lab release tag (e.g. `v2.0.0`) from `ocp5-rhoai36` | deploy-lab | us | ☐ |
+| 7 | Set the `ocp4_workload_ai501_deploy_lab_ref` default to that tag, cut automation release (e.g. `v2.0.0`) | automation | us | ☐ |
+| 8 | agnosticv: bump the automation version in `common.yaml` to the new release **and** move the OCP 5 settings (`host_ocp4_installer_version: "5.0"`, OCP 5 installer URL, RHEL 10 bastion) from `dev.yaml` to `common.yaml`/`prod.yaml` | agnosticv | maintainers (no merge rights) | ☐ |
+| 9 | After prod runs the new automation: merge `ocp5-rhoai36` into deploy-lab `main` | deploy-lab | us | ☐ |
+| 10 | Optional cleanup: drop the unused `ocp4_workload_ai501_deploy_lab_repo_version` from agnosticv `common.yaml` | agnosticv | maintainers | ☐ |
+
+Until step 8 is done, keep deploy-lab `main` working on **OCP 4.20 / RHOAI 3.4**. Prod hotfixes still go to `main`.

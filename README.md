@@ -89,7 +89,7 @@ deploy-lab/
 ├── gradio-app/                # Gradio LLM interfaces
 ├── canopy-board/              # Gamification system
 ├── user-signup-app/           # Student registration
-├── prompt-tracker/            # Git monitoring dashboard
+├── prompt-tracker/            # Git monitoring dashboard (no longer deployed)
 └── rdu-website/               # Demo marketing site
 ```
 
@@ -107,7 +107,7 @@ Installs required OpenShift operators:
 ### Toolings
 
 Deploys shared infrastructure:
-- MinIO (S3-compatible storage)
+- S4 (S3-compatible storage) for the LokiStack in `openshift-logging`
 - TrustyAI (AI explainability)
 - Observability stack (Prometheus, Grafana, Tempo)
 - Custom workbench templates
@@ -128,7 +128,7 @@ Per-student resources:
 | Gradio App | Interactive LLM experimentation | `gradio-app/` |
 | Canopy Board | Gamification with leaderboards | `canopy-board/` |
 | User Signup | Student registration system | `user-signup-app/` |
-| Prompt Tracker | Git-based prompt versioning | `prompt-tracker/` |
+| Prompt Tracker (no longer deployed) | Git-based prompt versioning | `prompt-tracker/` |
 
 ## Model Serving
 

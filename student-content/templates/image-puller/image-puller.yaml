@@ -6,4 +6,4 @@ metadata:
   namespace: openshift-operators
 spec:
   daemonsetName: k8s-image-puller
-  images: 'code-server=quay.io/rhoai-genaiops/codeserver:0.9;llama-stack=quay.io/rhoai-genaiops/odh-llama-stack-core-rhel9:rhoai-3.4-shields;nemo=quay.io/rhoai-genaiops/nemo-guardrails:hf_classifier_v13;tinyllama=quay.io/rh-aiservices-bu/tinyllama:1.0;vllmcpu=quay.io/rh-aiservices-bu/vllm-cpu-openai-ubi9:0.3;'
+  images: 'code-server=quay.io/rhoai-genaiops/codeserver:0.9;ogx=registry.redhat.io/rhoai/odh-ogx-core-rhel9@sha256:c656393f41f15931062087e133ddc93cf5048c5acfdd901b217d54e75593ef55;nemo=registry.redhat.io/rhoai/odh-trustyai-nemo-guardrails-server-rhel9@sha256:3be2491e0da32a6ac2677ad7a1abe01576bde7f524d3012b15d36f3f274b9d07;tinyllama=quay.io/rh-aiservices-bu/tinyllama:1.0;vllmcpu=quay.io/rh-aiservices-bu/vllm-cpu-openai-ubi9:0.3;'

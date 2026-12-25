@@ -23,7 +23,7 @@ spec:
       name: user{{ $attendee }}-registry-db
     port: 3306
     username: root
-  oauthProxy:
+  kubeRBACProxy:  # RHOAI 3.6: oauthProxy was replaced by kubeRBACProxy
     port: 8443
     routePort: 443
     serviceRoute: enabled

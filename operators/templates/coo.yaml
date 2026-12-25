@@ -6,7 +6,7 @@ metadata:
   namespace: openshift-operators
 spec:
   channel: stable
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "cluster-observability-operator") | nindent 2 }}
   name: cluster-observability-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
