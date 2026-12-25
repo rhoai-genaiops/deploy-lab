@@ -66,6 +66,13 @@ course exercises and fix what is still broken (see the tracking tables below).
 - Keycloak `spec.ingress.enabled: false`. The operator's Ingress created a second, passthrough
   route for `sso.<domain>` serving the internal service-CA cert. Whichever route was created first
   won, so MCP calendar OAuth sometimes hit an untrusted certificate. Only the chart's reencrypt route remains.
+- **EvalHub enabled for all users** (`student-content/templates/evalhub/`, `values.yaml` → `evalhub`): one
+  multi-tenant `EvalHub` (`trustyai.opendatahub.io/v1`, SQLite, MLflow tracking) in `redhat-ods-applications`,
+  with every `userN-canopy` labelled `evalhub.trustyai.opendatahub.io/tenant`. Providers: garak,
+  lm-evaluation-harness, ragas. On RHOAI 3.6 the operator creates all RBAC and per-tenant setup, and the
+  dashboard's `eval-hub-ui` reaches the API, so the RBAC, NetworkPolicy and image-patching workarounds from
+  the rhai-features-workshop setup aren't needed. `garak-kfp` is left out (needs a pipeline server +
+  object storage per tenant).
 - Llama Stack RBAC: `llamastack.io/llamastackdistributions` became `ogx.io/ogxservers`.
 - ModelRegistry: `oauthProxy` became `kubeRBACProxy`.
 - MLflow: custom image override removed. Uses the RHOAI image (MLflow 3.17).
