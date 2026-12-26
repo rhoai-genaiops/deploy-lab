@@ -176,7 +176,34 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [ ] Rebuild and push the backend image (`canopy-be`, tag in `chart/templates/deployment.yaml`).
       - [ ] Screenshots: `milvus-uri.png` (new, step 6 run parameters); remove `llama-stack-*.png`,
         `rag0.png`; check `big-picture-rag.jpg`.
-      - [ ] MCP chapter (8): student-assistant still uses OGX (Responses API + MCP).
+      - [x] **Observability chapter (6)**: information-search config snippets updated; LlamaStack
+        telemetry section, the "LlamaStack Token Metrics" dashboard step and other mentions removed
+        (screenshot `metrics4.png` no longer used). Grafana backend panel renamed (chart 0.0.12).
+      - [x] **Guardrails chapter (7)**: step 3 "Llama Stack integration" → "Canopy integration"
+        (enable `shields` in the canopy-env backend). The backend's shielded chat now streams through
+        NeMo's OpenAI-compatible `/v1/chat/completions` (`guardrails.config_id`), so NeMo runs input
+        **and** output rails and calls the LLM itself (before: input-only `/v1/guardrail/checks`).
+        Spikee target `llama_stack_nemo.py` → `nemo_guardrails.py`; `llama_stack_shields.py` removed.
+        NeMo chart (0.0.4) fixed for RHOAI 3.6: LLM URL → HTTPS LLMInferenceService with the service CA
+        via `caBundleConfig`; `hf_classifier` schema (`engine`/`model`/`base_url` instead of
+        `backend`/`model_name`/`endpoint`); actions now return `RailOutcome`, so custom Colang flows use
+        `$result.is_blocked`. Removed the unused custom image (`Containerfile`, `guardrail_checks_patch.py`):
+        the RHOAI default NeMo image is used. Screenshots `llama-stack-*.png` no longer used.
+      - [x] **Agents chapter (8)**: vLLM's `/v1/responses` was tested: text and function tools work, but
+        it accepts and **ignores** `{"type": "mcp", "server_url": ...}` bindings for Llama 3.2 (server-side
+        MCP is gpt-oss only), so it can't replace Llama Stack's MCP execution. Instead the student-assistant
+        uses LangGraph + `langchain-mcp-adapters` (0.1.14): MCP tools are discovered client-side and become
+        LangChain tools; the LLM is called via Chat Completions with vLLM tool calling. Backend agent is
+        built lazily (backend starts even if the MCP server is down) and run with `ainvoke` (MCP tools are
+        async). Notebooks 1–4 moved to the OpenAI client / Milvus + shared embeddings / MCP adapters
+        (notebook 4 `%pip install`s the adapters until the workbench image is rebuilt; added to
+        `custom-codeserver/requirements.txt`). Docs: OGX MCP upgrade steps removed, backend configs point
+        to vLLM, `kfp.llsUrl` removed. Tested end to end (RAG → professor lookup → MCP `create_event`).
+      - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
+        11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
+        point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
+        `llama-stack-operator-instance` / `llama-stack-playground` charts and the commented
+        `grafana-dashboard-llamastack.yaml`.
       - [ ] **AI501 syllabus still lists Llama Stack** (week 3 module, "Production AI Systems" track,
         "AI/ML Platforms"). Source: `rdu-website/src/ai501.html` → `ai501-syllabus-15-ects.pdf`
         (no generator script; the PDF seems exported by hand). After updating and regenerating it,
