@@ -212,12 +212,31 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         (notebook 4 `%pip install`s the adapters until the workbench image is rebuilt; added to
         `custom-codeserver/requirements.txt`). Docs: OGX MCP upgrade steps removed, backend configs point
         to vLLM, `kfp.llsUrl` removed. Tested end to end (RAG → professor lookup → MCP `create_event`).
-      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: RHOAI 3.6 ships it (DSC: `mcplifecycleoperator`
-        is already `Managed`; `aigateway` is `Removed` and may be needed, check the example). Instead of the agent
-        connecting straight to the calendar MCP server, route it through the gateway (one entry point,
-        auth, tool federation). There are examples in other workshops to start from. Touches deploy-lab
-        (DSC/operator), the calendar MCP chart, backend `mcp_calendar_url`, notebook 4 and the docs
-        (possibly also the `6-securing-mcp-servers` step).
+      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: route the agent's MCP traffic through a
+        gateway (one entry point, tool federation, per-tool auth) instead of straight to the calendar server.
+        - **Platform: already there.** RHCL 1.5 (installed for the LLMInferenceService AuthPolicy) ships MCP
+          Gateway: `mcp-gateway-controller` runs in `kuadrant-system` (managed by the Kuadrant operator) and the
+          `mcp.kuadrant.io` CRDs (`MCPGatewayExtension`, `MCPServerRegistration`, `MCPVirtualServer`) serve `v1`.
+          No extra operator needed (RHCL 1.4 needed the separate Tech Preview `mcp-gateway` operator). RHOAI's
+          `mcplifecycleoperator` (DSC: `Managed`) adds `MCPServer` (`mcp.x-k8s.io`) to run MCP servers from an image.
+        - **Example:** `RedHatOne2027/agentops-in-action-workshop`, `automation/gitops/tenant-platform/templates/
+          mcp-gateway.yaml` (per-user Gateway + `MCPGatewayExtension` broker + an `HTTPRoute` and an
+          `MCPServerRegistration` per server, Keycloak realm with `tool:<name>` roles), `mcp-servers.yaml`
+          (`MCPServer` CRs), `bootstrap-infra/templates/mcp-gateway-platform.yaml` (AdminNetworkPolicy so MCP
+          servers are only reachable through the gateway), content modules 02/03/06/07.
+        - **OpenShift gotchas they hit (written up in that template):** the Gateway needs the
+          `networking.istio.io/service-type: ClusterIP` annotation (no LB → never Programmed); `parametersRef`
+          ConfigMap for 1 Envoy replica + bounded resources (class default HPA 2–10 × 2 CPU) and a longer startup
+          probe under AuthPolicy; `publicHost`/`privateHost` must be set (`<gw>-<gatewayclass>.<ns>.svc`); set
+          `targetRef.namespace` explicitly (0.7.1 bug — recheck on 1.5); a NetworkPolicy letting
+          `kuadrant-system` reach the broker on 8080 or registrations stay not Ready (and tenant deletion stalls).
+          They reuse GatewayClass `data-science-gateway-class`.
+        - **For us to check:** the calendar MCP server speaks SSE (`/sse`); the gateway federates over
+          streamable HTTP (`/mcp`), so the server may need that transport. The gateway prefixes tool names
+          (e.g. `calendar_create_event`), so the `student-assistant` prompt (which names tools) needs updating
+          or an empty prefix. Client side is a small change: `MultiServerMCPClient` with
+          `transport: streamable_http` to the gateway URL (+ token if auth is on). Decide whether per-tool auth
+          (Keycloak) replaces or extends the `6-securing-mcp-servers` step (`mcp-server-auth`).
       - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
         11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
