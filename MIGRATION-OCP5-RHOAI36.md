@@ -136,9 +136,22 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 ---
 
 ## 4. TODO: side tasks
-- [ ] **custom-codeserver**: rebuild on the new code-server base image, re-check
-      `requirements.txt` / `frozen-requirements.txt` (kfp versions vs RHOAI 3.6
-      pipelines), and bump the tag in `toolings/templates/custom-workbench/imagestream.yaml`.
+
+### Image rebuilds (needed before testing chapters 5–8 end to end)
+- [ ] **Backend image** (`quay.io/rhoai-genaiops/canopy-be`, repo `backend`, branch `ocp5-rhoai36`,
+      `app/Containerfile`): rebuild and push with a new tag, then bump the tag (currently `0.30`) in
+      `backend/chart/templates/deployment.yaml`. The current image still has the Llama Stack code.
+      New code: RAG via Milvus + shared embeddings (ch5), shields via NeMo chat completions (ch7),
+      student-assistant via LangGraph + MCP adapters (ch8). Changed deps in `app/requirements.txt`:
+      `llama-stack-client` removed; `pymilvus==2.5.18`, `langchain-mcp-adapters==0.1.14`, `mcp==1.25.0` added.
+- [ ] **custom-codeserver** (workbench image): rebuild on the new code-server base image, re-check
+      `requirements.txt` / `frozen-requirements.txt` (kfp versions vs RHOAI 3.6 pipelines;
+      `langchain-mcp-adapters==0.1.14` was added for chapter 8; `llama-stack`/`llama-stack-client` can
+      be dropped once chapters 9–12 are migrated), and bump the tag in
+      `toolings/templates/custom-workbench/imagestream.yaml`. Afterwards remove the
+      `%pip install langchain-mcp-adapters` cell from `experiments/8-agents/4-agentic-llamas.ipynb`.
+
+### Other
 - [ ] **llama-stack-image/**: no longer used (OGX default image). Remove once the
       migration is done.
 - [ ] **simple-chat** source is not in this repo (image `quay.io/rhoai-genaiops/simple-chat:0.1`,
@@ -173,7 +186,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         `latest` in test (params `milvus_uri`, `prod_milvus_uri`, `embedding_endpoint`). Notebook
         `4-using-ogx` → `4-serving-embeddings`. `nomic-embed-text-v1.5` was rejected: its config needs
         remote code from another HF repo at startup, which the offline vLLM image blocks.
-      - [ ] Rebuild and push the backend image (`canopy-be`, tag in `chart/templates/deployment.yaml`).
+      - [ ] Rebuild the backend image: see "Image rebuilds" in section 4.
       - [ ] Screenshots: `milvus-uri.png` (new, step 6 run parameters); remove `llama-stack-*.png`,
         `rag0.png`; check `big-picture-rag.jpg`.
       - [x] **Observability chapter (6)**: information-search config snippets updated; LlamaStack
@@ -199,6 +212,12 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         (notebook 4 `%pip install`s the adapters until the workbench image is rebuilt; added to
         `custom-codeserver/requirements.txt`). Docs: OGX MCP upgrade steps removed, backend configs point
         to vLLM, `kfp.llsUrl` removed. Tested end to end (RAG → professor lookup → MCP `create_event`).
+      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: RHOAI 3.6 ships it (DSC component
+        `mcplifecycleoperator` is currently `Removed`, and `aigateway` is related). Instead of the agent
+        connecting straight to the calendar MCP server, route it through the gateway (one entry point,
+        auth, tool federation). There are examples in other workshops to start from. Touches deploy-lab
+        (DSC/operator), the calendar MCP chart, backend `mcp_calendar_url`, notebook 4 and the docs
+        (possibly also the `6-securing-mcp-servers` step).
       - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
         11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
