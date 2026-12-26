@@ -212,8 +212,8 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         (notebook 4 `%pip install`s the adapters until the workbench image is rebuilt; added to
         `custom-codeserver/requirements.txt`). Docs: OGX MCP upgrade steps removed, backend configs point
         to vLLM, `kfp.llsUrl` removed. Tested end to end (RAG → professor lookup → MCP `create_event`).
-      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: RHOAI 3.6 ships it (DSC component
-        `mcplifecycleoperator` is currently `Removed`, and `aigateway` is related). Instead of the agent
+      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: RHOAI 3.6 ships it (DSC: `mcplifecycleoperator`
+        is already `Managed`; `aigateway` is `Removed` and may be needed, check the example). Instead of the agent
         connecting straight to the calendar MCP server, route it through the gateway (one entry point,
         auth, tool federation). There are examples in other workshops to start from. Touches deploy-lab
         (DSC/operator), the calendar MCP chart, backend `mcp_calendar_url`, notebook 4 and the docs
