@@ -237,6 +237,27 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
           or an empty prefix. Client side is a small change: `MultiServerMCPClient` with
           `transport: streamable_http` to the gateway URL (+ token if auth is on). Decide whether per-tool auth
           (Keycloak) replaces or extends the `6-securing-mcp-servers` step (`mcp-server-auth`).
+        - **Agreed design:**
+          - *Course progression:* keep steps 1–3 direct (tools → MCP protocol → LangGraph agent with the
+            calendar server). Introduce the gateway when taking agents to prod (step 4): many MCP servers,
+            one endpoint, discovery/federation. Register a second server (the shared `mcp-weather` in `ai501`)
+            so students see new tools appear without a code change. Step 6 (security) builds on it: keep a
+            short "secure one server yourself" part (today's `mcp-server-auth` + Keycloak), then enforce
+            per-tool roles once at the gateway with the existing Keycloak.
+          - *One gateway per student and environment* (canopy, test, prod), not a shared one (a shared broker
+            federates everyone's tools into one list: name collisions, everyone sees everyone's tools, shared
+            policies). ~2 small pods each (Envoy at 50m/128Mi requests + broker).
+          - *Delivery:* new chart `genaiops-helmcharts/charts/mcp-gateway` with the OpenShift settings baked in
+            and a `servers:` list in values. Canopy env: install from the console Helm catalog; test/prod:
+            `genaiops-gitops` `config.yaml` (registering a server = a GitOps commit).
+          - *deploy-lab:* a `ReferenceGrant` in `ai501` so student gateways can route to `mcp-weather`.
+          - *Backend:* `mcp_calendar_url` → e.g. `mcp_gateway_url` (streamable HTTP); update the
+            student-assistant prompt and the evals' `expected_tools` for prefixed tool names.
+      - [ ] **(Cansu) Investigate agent harnesses**: how to introduce a harness in the course, and what the
+        difference is between what Canopy does (a LangChain/LangGraph agent embedded in our backend: we write
+        the loop config, tools and prompt) and a harness like OpenClaw or Hermes (a ready-made agent runtime).
+        The agentops workshop (`RedHatOne2027/agentops-in-action-workshop`) runs Hermes, including sandboxed
+        (OpenShell) and plain variants, which may be a useful reference.
       - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
         11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
