@@ -156,12 +156,33 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 
 ## 4b. Planned course changes (after deploy-lab works as is)
 Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, `genaiops-gitops`,
-`canopy-evals`, `s4`.
+`evals`, `experiments`, `s4`.
 
 - [ ] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),
       guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
       the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
       it. `llama-stack-image/` can still be removed.
+      - [x] **RAG chapter (5)** — branch `ocp5-rhoai36` in backend, experiments, genaiops-helmcharts,
+        lab-instructions, deploy-lab. Embeddings come from a shared model served in `ai501`:
+        `student-content/templates/embedding-model/` (LLMInferenceService `all-minilm-l6-v2`, modelcar
+        `registry.redhat.io/rhai/modelcar-all-minilm-l6-v2:1.5`, vLLM CPU preset, `--runner=pooling`,
+        same model as notebooks 1–3, 384 dims, max 256 tokens → clients send `truncate_prompt_tokens: -1`).
+        Backend searches Milvus with `pymilvus` (`KnowledgeBase` in `app/main.py`, config keys
+        `milvus_uri`, `vector_db_id`, optional `embedding_endpoint`/`embedding_model`); chat goes straight
+        to vLLM. The KFP pipeline chunks/embeds/inserts itself and moves a real Milvus **alias**
+        `latest` in test (params `milvus_uri`, `prod_milvus_uri`, `embedding_endpoint`). Notebook
+        `4-using-ogx` → `4-serving-embeddings`. `nomic-embed-text-v1.5` was rejected: its config needs
+        remote code from another HF repo at startup, which the offline vLLM image blocks.
+      - [ ] Rebuild and push the backend image (`canopy-be`, tag in `chart/templates/deployment.yaml`).
+      - [ ] Screenshots: `milvus-uri.png` (new, step 6 run parameters); remove `llama-stack-*.png`,
+        `rag0.png`; check `big-picture-rag.jpg`.
+      - [ ] MCP chapter (8): student-assistant still uses OGX (Responses API + MCP).
+      - [ ] **AI501 syllabus still lists Llama Stack** (week 3 module, "Production AI Systems" track,
+        "AI/ML Platforms"). Source: `rdu-website/src/ai501.html` → `ai501-syllabus-15-ects.pdf`
+        (no generator script; the PDF seems exported by hand). After updating and regenerating it,
+        update the two matching `expected_result`s in lab-instructions
+        `docs/5-grounded-ai/8-rag-evals.md` (the "technology stack" and "four tracks" questions),
+        otherwise the RAG evals fail.
 - [x] **Replace MinIO with S4** (branch `ocp5-rhoai36` in deploy-lab, genaiops-helmcharts,
       genaiops-gitops, lab-instructions, lab-runner, backend). The S4 chart lives in
       `genaiops-helmcharts/charts/s4` (copied from the `s4` repo, plus a `buckets:` list with a

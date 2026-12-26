@@ -1,0 +1,36 @@
+---
+# Shared embedding model for the RAG chapter (canopy backend + doc ingestion pipeline).
+# Replaces the embedding model that used to run inside Llama Stack.
+# Same model the chapter 5 notebooks use (all-MiniLM-L6-v2, 384 dimensions),
+# from the Red Hat AI model catalog. Served on CPU with the vLLM preset shipped
+# with RHOAI; exposes the OpenAI-compatible /v1/embeddings API at
+#   https://all-minilm-l6-v2-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
+apiVersion: serving.kserve.io/v1alpha2
+kind: LLMInferenceService
+metadata:
+  name: all-minilm-l6-v2
+  namespace: ai501
+  annotations:
+    openshift.io/display-name: all-minilm-l6-v2
+  labels:
+    opendatahub.io/dashboard: 'true'
+spec:
+  baseRefs:
+    # Preset names are versioned by RHOAI release - update on RHOAI upgrades
+    - name: {{ .Values.llmisvcPresetPrefix }}-kserve-config-llm-template-cpu
+  model:
+    uri: 'oci://registry.redhat.io/rhai/modelcar-all-minilm-l6-v2:1.5'
+    name: all-minilm-l6-v2
+  replicas: 1
+  template:
+    containers:
+      - name: main
+        args:
+          - '--runner=pooling'
+        resources:
+          limits:
+            cpu: '4'
+            memory: 8Gi
+          requests:
+            cpu: '2'
+            memory: 6Gi
