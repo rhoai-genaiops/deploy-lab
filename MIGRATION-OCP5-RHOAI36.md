@@ -253,6 +253,29 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
           - *deploy-lab:* a `ReferenceGrant` in `ai501` so student gateways can route to `mcp-weather`.
           - *Backend:* `mcp_calendar_url` → e.g. `mcp_gateway_url` (streamable HTTP); update the
             student-assistant prompt and the evals' `expected_tools` for prefixed tool names.
+        - **Feasibility check, done 2026-12-27 on `5w2jq` (scratch namespace, deleted afterwards). Result: works.**
+          - Gateway + `MCPGatewayExtension` + `HTTPRoute`/`MCPServerRegistration` (`mcp.kuadrant.io/v1`) with the
+            workshop settings (ClusterIP annotation, `parametersRef` 1 replica, `publicHost`/`privateHost` =
+            `mcp-gateway-data-science-gateway-class.<ns>.svc.cluster.local[:8080]`, explicit `targetRef.namespace`,
+            class `data-science-gateway-class`): Gateway Programmed and everything Ready in ~1 min, 2 pods.
+          - Client: `MultiServerMCPClient({"gateway": {"url": "http://mcp-gateway-data-science-gateway-class.<ns>.svc.cluster.local:8080/mcp", "transport": "streamable_http"}})`
+            discovered the 9 calendar tools as `calendar_*` (plus the gateway's own `discover_tools` and
+            `select_tools`) and `calendar_get_upcoming_events` returned real events through the gateway.
+          - **SSE servers do NOT work** behind the gateway ("failed to connect to upstream"). Both the current
+            calendar MCP server (`/sse`) and `mcp-weather` in ai501 (Node, `GET /sse` + `POST /message`) are
+            SSE-only. Registration `spec.path` sets the upstream path (`/mcp` for streamable HTTP).
+          - **Protocol version:** the gateway opens upstream sessions with MCP `2025-11-25`; the calendar image
+            (`calendar-mcp-server:v3`: fastmcp 2.13.1 / mcp 1.22.0, max `2025-06-18`) rejects it with HTTP 400,
+            and `spec.supportedProtocolVersions` on the registration did not help. With fastmcp 2.14.7 /
+            mcp 1.25.0 tool calls work.
+          - **Needed changes in the `mcp` repo (calendar-mcp-server):** support `MCP_TRANSPORT=streamable-http`
+            in `server.py` (one line: `mcp.run(transport="streamable-http", host=..., port=...)`), bump
+            `requirements.txt` to `fastmcp>=2.14,<3` and `mcp>=1.25`, rebuild the image, update the Helm chart
+            (env + service path). Keep SSE working for notebooks 2–3 or move them to streamable HTTP too.
+          - **mcp-weather** (deploy-lab, `quay.io/rh-aiservices-bu/mcp-weather:0.1.0`) is SSE-only, so the
+            federation demo needs a streamable-HTTP build of it (or another second server). The cross-namespace
+            route itself worked: `ReferenceGrant` in ai501 (`from: HTTPRoute in <student ns>`, `to: Service mcp-weather`)
+            made the registration Ready.
       - [ ] **(Cansu) Investigate agent harnesses**: how to introduce a harness in the course, and what the
         difference is between what Canopy does (a LangChain/LangGraph agent embedded in our backend: we write
         the loop config, tools and prompt) and a harness like OpenClaw or Hermes (a ready-made agent runtime).
