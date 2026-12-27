@@ -84,4 +84,5 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Big-picture diagrams and some screenshots to refresh.
 - Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
 - MCP Gateway per-tool security (chapter 8 step 6), Models-as-a-Service, harness activity.
+- NeMo Guardrails rails as spans in MLflow traces; Brewet intro after DSPA; red-teaming extra credit (Garak).
 - Rollout: deploy-lab release → automation release → agnosticv bump → merge to `main`.

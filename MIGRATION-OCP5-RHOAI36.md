@@ -419,6 +419,25 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
 - [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
 - [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
 - [ ] **Slides** that cover Llama Stack.
+- [ ] **NeMo Guardrails visible in MLflow traces** (ch7; proposal, parked 2026-12-28). Autolog only sees the
+      backend's own call to NeMo (it looks like a plain chat completion); the rails run in the NeMo pod, out of
+      autolog's reach. NeMo 0.24 returns its own log when the request sets
+      `"guardrails": {"config_id": ..., "options": {"log": {"activated_rails": true, "llm_calls": true}}}`
+      (verified on nd7zq: each rail with type/name/started_at/finished_at/stop, LLM calls with task/duration/tokens,
+      and `stats`). Plan: in `worker_with_guardrails` (backend `app/main.py`) wrap the call in a `nemo-guardrails`
+      span (config_id, blocked/rail), then add child spans per activated rail and LLM call using
+      `mlflow.start_span_no_context(..., start_time_ns=...)` / `span.end(end_time_ns=...)`. About 30 lines,
+      backend only, new image `canopy-be:0.35` (check the tag is free). Alternatives rejected: autolog or NeMo
+      OTel tracing inside the NeMo pod (custom image or MLflow credentials there, and a separate trace).
+      Teaching angle: autolog for in-process calls, custom spans for services autolog can't see.
+- [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
+      "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
+      Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the
+      additional Community Plugins chapter too.
+- [ ] **Big Picture: show the shared embedding model** (`all-minilm-l6-v2` in `ai501`) in the diagrams (user).
+- [ ] **Guardrails extra credit: red teaming with RHOAI.** Use an intro and an Arcade demo like the "Garak
+      Adversarial Test" section of the fed-aura-capital workshop:
+      https://rh-aiservices-bu.github.io/fed-aura-capital-rhai-workshop/modules/05-security/02-guardrails.html#_exercise_9_garak_adversarial_test_results
 
 ## 5. TODO: course helm charts (other repos)
 | Repo / chart | Change needed | Status |
