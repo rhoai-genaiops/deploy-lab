@@ -311,17 +311,19 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         - Tested on 5w2jq (scratch namespaces): gateway Programmed, both registrations Ready (weather cross-namespace),
           agent through the gateway: `calendar_get_upcoming_events`, `calendar_create_event`, `weather_getforecast`.
         - [ ] **Make `quay.io/rhoai-genaiops/mcp-weather` public** (new repo, created private by the push).
-        - [ ] Students can't create Gateways / `mcp.kuadrant.io` objects themselves (namespace admin role doesn't
-          include them); fine for GitOps (Argo CD can). For a canopy-env gateway, add an aggregated ClusterRole.
+        - [x] Students can create Gateways / HTTPRoutes / ReferenceGrants / `mcp.kuadrant.io` objects in their own
+          namespaces: ClusterRole `ai501-mcp-gateway-editor` + RoleBinding `mcp-gateway-editor` in
+          `userN-canopy/-test/-prod` (`student-content/templates/datascienceproject/mcp-gateway-rbac.yaml`).
+        - Brewet frontend stays in `quay.io/ckavili` for now (decision 2026-12-27).
         - [ ] Step 6 (securing MCP servers): enforce per-tool auth at the gateway with Keycloak (design above).
-        - [ ] Prod: add `canopy/prod/mcp-gateway` when the agent is promoted.
+        - Prod: no gateway needed as long as chapter 8 only enables `student-assistant` in test (the case today).
+          If the agent is promoted to prod, add `canopy/prod/mcp-gateway/config.yaml` and `calendar-mcp` for prod.
       - [x] **Community plugins (Brewet) in deploy-lab** (2026-12-27): `toolings/templates/community-plugins/`
         (values `communityPlugins.brewet`): Brewet release as tested on 5w2jq (frontend
         `quay.io/ckavili/brewet:0.1.2-rhoai36`, rebuilt for the 3.6 proxy path), `community-plugins-config` in
         `redhat-ods-community-plugins`, NetworkPolicy `dashboard-allow-community-brewet`, and a post-install/upgrade
         hook Job that waits for `dashboard-operator`, restarts it and waits until `brewet` is in `federation-config`.
         Steps from `GenAIOps/rh-ai-community-plugins/ENABLE_BREWET_RHOAI_3.6.md`. Not yet run on a fresh cluster.
-        - [ ] Consider moving the Brewet frontend image from `quay.io/ckavili` to `quay.io/rhoai-genaiops`.
       - [ ] **(Cansu) Investigate agent harnesses**: how to introduce a harness in the course, and what the
         difference is between what Canopy does (a LangChain/LangGraph agent embedded in our backend: we write
         the loop config, tools and prompt) and a harness like OpenClaw or Hermes (a ready-made agent runtime).
