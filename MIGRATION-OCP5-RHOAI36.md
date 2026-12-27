@@ -156,7 +156,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 - [ ] Workbench image follow-ups: it still uses the **old base image digest** (pick the RHOAI 3.6 code-server
       base and re-check `frozen-requirements.txt` against it); drop `llama-stack`/`llama-stack-client` once
       chapters 9–12 are migrated; the `%pip install langchain-mcp-adapters` cell in
-      `experiments/8-agents/4-agentic-llamas.ipynb` is now a no-op on `codeserver:10` and can be removed once no
+      `experiments/8-agents/4-langgraph-agents.ipynb` is now a no-op on `codeserver:10` and can be removed once no
       cluster uses `0.9`.
 
 ### Other
@@ -336,6 +336,12 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         the loop config, tools and prompt) and a harness like OpenClaw or Hermes (a ready-made agent runtime).
         The agentops workshop (`RedHatOne2027/agentops-in-action-workshop`) runs Hermes, including sandboxed
         (OpenShell) and plain variants, which may be a useful reference.
+      - [x] Chapter 8 naming: page `3-agentic-llamas.md` ("🦙 Agentic Llamas") → `3-agentic-frameworks.md`
+        ("🕸️ Agentic Frameworks"), notebook `4-agentic-llamas.ipynb` → `4-langgraph-agents.ipynb`; unreferenced
+        Llama Stack screenshots removed (`upgrade-lls.png`, `enable-mcp.png`, `helm-release-2.png`).
+      - [ ] **Big-picture diagrams need redrawing** (`<chapter>/images/big-picture-*.jpg`, one per chapter): the
+        chapter 8 one still shows Llama Stack in canopy/test/prod and MinIO; check chapters 3–12 for the same
+        (Llama Stack → MCP Gateway / no orchestration layer, MinIO → S4, add the shared embedding model in ai501).
       - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
         11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
