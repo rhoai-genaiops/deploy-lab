@@ -143,7 +143,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       now points to it. **Not `0.31`: that tag already existed on Quay (pushed 2026-06-03) and was left untouched.**
       Contains chapters 5–8 changes (Milvus RAG, NeMo shields, LangGraph + MCP adapters); no `llama-stack-client`.
       Smoke-tested (app and new libraries import).
-- [x] **Workbench image: `quay.io/rhoai-genaiops/codeserver:10`** (pushed 2026-12-27, digest `sha256:89e8773d04ee…`),
+- [x] **Workbench image: `quay.io/rhoai-genaiops/codeserver:0.10`** (also tagged `10`, same digest; references use `0.10`) (pushed 2026-12-27, digest `sha256:89e8773d04ee…`),
       from `deploy-lab/custom-codeserver` with `langchain-mcp-adapters==0.1.14` added to
       **`frozen-requirements.txt`** (the Containerfile installs that file with `--no-deps`, not `requirements.txt`).
       Tag `10` as requested (existing tags follow `0.x`; retag to `0.10` if that was meant).
@@ -290,6 +290,38 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
             federation demo needs a streamable-HTTP build of it (or another second server). The cross-namespace
             route itself worked: `ReferenceGrant` in ai501 (`from: HTTPRoute in <student ns>`, `to: Service mcp-weather`)
             made the registration Ready.
+      - [x] **MCP Gateway implemented (2026-12-27), ready for a fresh-cluster test:**
+        - `mcp` repo (`ocp5-rhoai36`): calendar MCP server supports `MCP_TRANSPORT=both` (Streamable HTTP `/mcp`
+          + SSE `/sse` in one process; fastmcp 2.14.7 / mcp 1.30.0) → image `calendar-mcp-server:v4`, chart sets
+          `both` and `v4`. New `mcp-weather-server/` (Python port of the weather server, same `getforecast` tool,
+          both transports) → image `quay.io/rhoai-genaiops/mcp-weather:0.1`. Direct SSE clients (notebooks,
+          tests, Playground) keep working unchanged.
+        - `genaiops-helmcharts/charts/mcp-gateway` 0.0.1: Gateway (ClusterIP annotation, 1-replica
+          `parametersRef`), `MCPGatewayExtension`, a broker NetworkPolicy, and an `HTTPRoute` +
+          `MCPServerRegistration` per entry of `servers:`. **Prefixes are mandatory** (CRD pattern
+          `^[a-z0-9][a-z0-9_]*$`), so tools become `calendar_*` / `weather_*`.
+        - backend `canopy-be:0.33`: `student-assistant.mcp_url` (gateway, Streamable HTTP; transport inferred from
+          the URL, `mcp_calendar_url` still works) and `bind_tools(..., parallel_tool_calls=False)` (Llama 3.2's
+          template rejects >1 tool call per turn: "This model only supports single tool-calls at once!").
+        - deploy-lab: weather server image swapped (port 8080, Playground entry still `/sse`); `ReferenceGrant`
+          `mcp-gateway-to-mcp-weather` in ai501 for every `userN-canopy/-test/-prod`.
+        - lab-instructions chapter 8 step 4: new step 5 adds `canopy/test/mcp-gateway/config.yaml` (calendar +
+          weather), backend uses `mcp_url`, prompt uses prefixed tool names, extra weather question.
+          Evals (step 5) only expect non-MCP tools, so they're unaffected.
+        - Tested on 5w2jq (scratch namespaces): gateway Programmed, both registrations Ready (weather cross-namespace),
+          agent through the gateway: `calendar_get_upcoming_events`, `calendar_create_event`, `weather_getforecast`.
+        - [ ] **Make `quay.io/rhoai-genaiops/mcp-weather` public** (new repo, created private by the push).
+        - [ ] Students can't create Gateways / `mcp.kuadrant.io` objects themselves (namespace admin role doesn't
+          include them); fine for GitOps (Argo CD can). For a canopy-env gateway, add an aggregated ClusterRole.
+        - [ ] Step 6 (securing MCP servers): enforce per-tool auth at the gateway with Keycloak (design above).
+        - [ ] Prod: add `canopy/prod/mcp-gateway` when the agent is promoted.
+      - [x] **Community plugins (Brewet) in deploy-lab** (2026-12-27): `toolings/templates/community-plugins/`
+        (values `communityPlugins.brewet`): Brewet release as tested on 5w2jq (frontend
+        `quay.io/ckavili/brewet:0.1.2-rhoai36`, rebuilt for the 3.6 proxy path), `community-plugins-config` in
+        `redhat-ods-community-plugins`, NetworkPolicy `dashboard-allow-community-brewet`, and a post-install/upgrade
+        hook Job that waits for `dashboard-operator`, restarts it and waits until `brewet` is in `federation-config`.
+        Steps from `GenAIOps/rh-ai-community-plugins/ENABLE_BREWET_RHOAI_3.6.md`. Not yet run on a fresh cluster.
+        - [ ] Consider moving the Brewet frontend image from `quay.io/ckavili` to `quay.io/rhoai-genaiops`.
       - [ ] **(Cansu) Investigate agent harnesses**: how to introduce a harness in the course, and what the
         difference is between what Canopy does (a LangChain/LangGraph agent embedded in our backend: we write
         the loop config, tools and prompt) and a harness like OpenClaw or Hermes (a ready-made agent runtime).

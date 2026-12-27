@@ -12,3 +12,12 @@ sealed-secrets:
     enabled: false
   args:
     - "--update-status=true"
+
+# RHOAI 3.6 dashboard community plugins (see templates/community-plugins/)
+communityPlugins:
+  # oc client image for the hook Job that restarts dashboard-operator
+  cliImage: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+  brewet:
+    enabled: true
+    # frontend rebuilt with BFF_BASE_URL=/community-plugins/brewet/api (RHOAI 3.6 proxy path)
+    image: quay.io/ckavili/brewet:0.1.2-rhoai36

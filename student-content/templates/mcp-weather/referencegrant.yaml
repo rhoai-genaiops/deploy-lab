@@ -1,0 +1,23 @@
+{{ $attendees := (add1 .Values.attendees | int) }}
+---
+# Lets each student's MCP Gateway (HTTPRoutes in userN-canopy/-test/-prod) route to the
+# shared weather MCP server in ai501. Cross-namespace backendRefs need a ReferenceGrant
+# in the target namespace.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: mcp-gateway-to-mcp-weather
+  namespace: ai501
+spec:
+  from:
+{{- range $attendee := untilStep 1 $attendees 1 }}
+{{- range $env := list "canopy" "test" "prod" }}
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: user{{ $attendee }}-{{ $env }}
+{{- end }}
+{{- end }}
+  to:
+    - group: ""
+      kind: Service
+      name: mcp-weather
