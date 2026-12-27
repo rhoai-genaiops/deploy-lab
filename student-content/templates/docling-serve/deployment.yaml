@@ -1,7 +1,8 @@
 ---
-# Docling Serve (document conversion API) for the RAG chapter.
-# docling-serve 1.x on CPU: converting the RDU syllabus takes ~6s and the arXiv paper in
-# experiments/5-rag/3-docling.ipynb ~30s (v0.7.0 on a GPU took minutes), so no GPU is needed.
+# Docling Serve (document conversion API) for the RAG chapter, on the g4dn GPU node so the
+# whole class can convert documents at the same time.
+# CPU fallback: image ghcr.io/docling-project/docling-serve-cpu:v1.43.0 without the GPU request and
+# toleration (one conversion of the notebook 3 arXiv paper takes ~30s on 4-8 cores).
 # API: POST /v1/convert/file (multipart) and /v1/convert/source ({"sources": [{"kind": "http", "url": ...}]}).
 # Clients: http://docling.ai501.svc.cluster.local:5001
 kind: Deployment
@@ -15,6 +16,10 @@ metadata:
     app: docling
 spec:
   replicas: 1
+  # One GPU: stop the old pod before starting the new one. A rolling update would leave the
+  # new pod waiting for the GPU and make the cluster autoscaler add another GPU node.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: docling
@@ -28,6 +33,11 @@ spec:
       # A Service named docling-* would otherwise inject DOCLING_SERVE_* style variables
       # that collide with docling-serve's own settings.
       enableServiceLinks: false
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Equal
+          value: g4dn
+          effect: NoSchedule
       volumes:
         - name: shm
           emptyDir:
@@ -35,8 +45,18 @@ spec:
             sizeLimit: 2Gi
       containers:
         - name: docling
-          image: 'ghcr.io/docling-project/docling-serve-cpu:v1.43.0'
+          image: 'ghcr.io/docling-project/docling-serve-cu128:v1.41.0'
           imagePullPolicy: IfNotPresent
+          env:
+            # Synchronous /v1/convert/* calls give up after this many seconds (default 120). When a whole
+            # class converts at once, requests queue, so allow them to wait.
+            - name: DOCLING_SERVE_MAX_SYNC_WAIT
+              value: '900'
+            # Conversions running in parallel (default 2); the workers share one copy of the models.
+            - name: DOCLING_SERVE_ENG_LOC_NUM_WORKERS
+              value: '4'
+            - name: DOCLING_SERVE_ENG_LOC_SHARE_MODELS
+              value: 'true'
           ports:
             - name: http
               containerPort: 5001
@@ -45,9 +65,11 @@ spec:
             requests:
               cpu: '4'
               memory: 8Gi
+              nvidia.com/gpu: '1'
             limits:
-              cpu: '8'
-              memory: 16Gi
+              cpu: '6'
+              memory: 24Gi
+              nvidia.com/gpu: '1'
           # Models load at startup (~1 min); only take traffic once the API answers
           readinessProbe:
             httpGet:

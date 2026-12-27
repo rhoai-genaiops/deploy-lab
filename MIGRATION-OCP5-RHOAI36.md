@@ -160,17 +160,21 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       cluster uses `0.9`.
 
 ### Other
-- [x] **Docling 1.43 on CPU** (2026-12-27): `ghcr.io/docling-project/docling-serve-cu124:v0.7.0` (GPU, g4dn) →
-      `ghcr.io/docling-project/docling-serve-cpu:v1.43.0` (no RHOAI Docling image exists). On CPU (4–8 cores) the RDU
-      syllabus converts in ~6s and the arXiv paper in notebook 3 in ~30s (19 tables), faster than v0.7 on the GPU.
-      Renamed `docling-v0-7-0-predictor` → **`docling`** (`http://docling.ai501.svc.cluster.local:5001`; not
-      `docling-serve`, whose service-link env vars would clash with `DOCLING_SERVE_*` settings; `enableServiceLinks: false`).
-      API 1.x: `/v1alpha/*` is gone → `/v1/convert/file` (same multipart) and `/v1/convert/source` with
-      `{"sources": [{"kind": "http", "url": ...}]}` (no `http_sources`). Updated the KFP pipeline + defaults,
-      notebooks `5-rag/3-docling` and `5-rag/4-serving-embeddings`, chapter 5 step 6. Tested: pipeline Docling step and
-      notebook 3's function against 1.43.
-      - [ ] **The g4dn GPU node is no longer needed** (Docling was its only user): drop it from the lab automation's GPU
-        setup and `cluster-prep/gpu/create-gpu-machinesets.sh` (saves one g4dn.2xlarge per cluster).
+- [x] **Docling 1.41 on the g4dn GPU** (2026-12-27): `docling-serve-cu124:v0.7.0` → `docling-serve-cu128:v1.41.0`
+      (newest GPU build; no RHOAI Docling image exists). Renamed `docling-v0-7-0-predictor` → **`docling`**
+      (`http://docling.ai501.svc.cluster.local:5001`; not `docling-serve`, whose service-link env vars would clash with
+      `DOCLING_SERVE_*`; `enableServiceLinks: false`). API 1.x: `/v1alpha/*` is gone → `/v1/convert/file` (same multipart)
+      and `/v1/convert/source` with `{"sources": [{"kind": "http", "url": ...}]}`. Updated the KFP pipeline + defaults,
+      notebooks `5-rag/3-docling` and `5-rag/4-serving-embeddings`, chapter 5 step 6.
+      - Measured on dkg2s (T4): syllabus ~4s, notebook 3 arXiv paper ~40s (19 tables). The pod is CPU-bound (~5.4 of 6
+        cores), so the GPU node mainly gives Docling its own cores. CPU-only (`docling-serve-cpu:v1.43.0`, 4–8 cores)
+        was ~6s / ~30s single-request: documented as fallback in the template.
+      - **Concurrency settings are essential:** the default `DOCLING_SERVE_MAX_SYNC_WAIT=120` made 4 of 6 parallel
+        conversions fail with HTTP 504 at 121s. Now `MAX_SYNC_WAIT=900`, `ENG_LOC_NUM_WORKERS=4`,
+        `ENG_LOC_SHARE_MODELS=true`: 6 parallel papers all OK (~3 min wall), 10 parallel all OK (~5.5 min).
+      - `strategy: Recreate` (one GPU): a rolling update left the new pod waiting for the GPU and the cluster autoscaler
+        added two g4dn nodes on dkg2s (cordoned afterwards so they scale back to 0). Switching an *existing* Deployment
+        to Recreate fails with SSA ("rollingUpdate may not be specified"); patch `spec.strategy` once, fresh installs are fine.
 - [x] **Tekton pipelines fail when KFP fails** (2026-12-27): doc ingestion swallowed every error, evals never checked
       the run state; both now exit non-zero unless the run `SUCCEEDED` (doc ingestion timeout 600 → 1800s).
 - [x] **S4 bucket changes sync on their own** (2026-12-27): bucket list mirrored into a tracked ConfigMap
