@@ -65,7 +65,6 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 | Image | Tag | What |
 |---|---|---|
 | `quay.io/rhoai-genaiops/canopy-be` | `0.34` | backend without Llama Stack, MCP Gateway support, `guardrails:` config |
-| `quay.io/rhoai-genaiops/canopy-ui` | `simple-0.6` | chapter 2's simple UI, now the chart default (`simple-0.5` didn't stream answers) |
 | `quay.io/rhoai-genaiops/canopy-ui` | `0.13` | removes a leftover Llama Stack "shield violation" handler |
 | `quay.io/rhoai-genaiops/codeserver` | `0.10` | workbench with `langchain-mcp-adapters` |
 | `quay.io/rhoai-genaiops/calendar-mcp-server` | `v4` | Streamable HTTP + SSE |
