@@ -160,6 +160,12 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       cluster uses `0.9`.
 
 ### Other
+- [x] **`shields` → `guardrails`** (2026-12-27): backend config block and feature flag renamed (`canopy-be:0.34`); an
+      enabled legacy `shields:` block still wins over the chart's disabled default `guardrails:` block (schema keeps
+      `shields` as a deprecated alias). Chapters 7–12 snippets, spikee options (`guardrails_enabled`/`_disabled`, so
+      the results file is `results_nemo_guardrails-guardrails_enabled_*`), frontend dead `shield_violation` handler
+      removed (`canopy-ui:0.13`, chapter 3 tags updated). Tested `/summarization/chat` with both config styles against
+      NeMo. Left alone: `llama-stack-operator-instance` chart (real Llama Stack shields; goes with chapters 11–12).
 - [x] **Docling 1.41 on the g4dn GPU** (2026-12-27): `docling-serve-cu124:v0.7.0` → `docling-serve-cu128:v1.41.0`
       (newest GPU build; no RHOAI Docling image exists). Renamed `docling-v0-7-0-predictor` → **`docling`**
       (`http://docling.ai501.svc.cluster.local:5001`; not `docling-serve`, whose service-link env vars would clash with

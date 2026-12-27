@@ -32,7 +32,8 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 ## Course content (lab-instructions, experiments, backend)
 
-- **Chapter 3:** wording no longer mentions Llama Stack.
+- **Chapter 3:** wording no longer mentions Llama Stack; Canopy UI image `0.13`.
+- **Guardrails naming:** the backend config block `shields:` (Llama Stack's term) is now **`guardrails:`** in the backend and in chapters 7–12 (the old name still works). Spikee options are `guardrails_enabled` / `guardrails_disabled`.
 - **Chapter 5, RAG:**
   - Milvus + `pymilvus` + the shared embedding model replace Llama Stack.
   - Notebook `4-using-ogx` → `4-serving-embeddings` (served embeddings, chunk text in Milvus, aliases).
@@ -63,7 +64,8 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 | Image | Tag | What |
 |---|---|---|
-| `quay.io/rhoai-genaiops/canopy-be` | `0.33` | backend without Llama Stack, MCP Gateway support |
+| `quay.io/rhoai-genaiops/canopy-be` | `0.34` | backend without Llama Stack, MCP Gateway support, `guardrails:` config |
+| `quay.io/rhoai-genaiops/canopy-ui` | `0.13` | removes a leftover Llama Stack "shield violation" handler |
 | `quay.io/rhoai-genaiops/codeserver` | `0.10` | workbench with `langchain-mcp-adapters` |
 | `quay.io/rhoai-genaiops/calendar-mcp-server` | `v4` | Streamable HTTP + SSE |
 | `quay.io/rhoai-genaiops/mcp-weather` | `0.1` | new Python weather MCP server |
