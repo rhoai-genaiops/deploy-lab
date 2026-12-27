@@ -315,6 +315,13 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
           namespaces: ClusterRole `ai501-mcp-gateway-editor` + RoleBinding `mcp-gateway-editor` in
           `userN-canopy/-test/-prod` (`student-content/templates/datascienceproject/mcp-gateway-rbac.yaml`).
         - Brewet frontend stays in `quay.io/ckavili` for now (decision 2026-12-27).
+        - [x] Instructions follow the chapter pattern: chapter 8 step 4 opens with *Many MCP Servers, One Endpoint*
+          (why → install the `MCP Gateway` chart in `<USER_NAME>-canopy` from the console → last section of notebook 4
+          points the agent at the gateway), then the GitOps version for test. Notebook 4 executed end to end against a
+          real gateway (12 federated tools, weather + calendar calls).
+        - **Console Helm catalogs are published from `main`** (chart-releaser): until `ocp5-rhoai36` is merged, the
+          console shows neither `mcp-gateway` (new, 0.0.1) nor the gateway-ready calendar chart (`canopy-mcp-calendar`
+          bumped to 1.0.5 so it republishes). GitOps steps work before the merge (Argo CD tracks the branch).
         - [ ] Step 6 (securing MCP servers): enforce per-tool auth at the gateway with Keycloak (design above).
         - Prod: no gateway needed as long as chapter 8 only enables `student-assistant` in test (the case today).
           If the agent is promoted to prod, add `canopy/prod/mcp-gateway/config.yaml` and `calendar-mcp` for prod.
