@@ -182,6 +182,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
         added two g4dn nodes on dkg2s (cordoned afterwards so they scale back to 0). Switching an *existing* Deployment
         to Recreate fails with SSA ("rollingUpdate may not be specified"); patch `spec.strategy` once, fresh installs are fine.
 - [x] **Tekton pipelines fail when KFP fails** (2026-12-27): doc ingestion swallowed every error, evals never checked
+- [x] **Doc-ingestion `commit-changes` fix** (2026-12-28): the retry loop ran `git rebase origin/main`, but the Tekton git-clone workspace has no remote-tracking refspec, so `git fetch origin main` only sets FETCH_HEAD. It now rebases onto `FETCH_HEAD`. Chart canopy-doc-ingestion-pipeline 0.0.10 (genaiops-helmcharts `dbb6512`).
       the run state; both now exit non-zero unless the run `SUCCEEDED` (doc ingestion timeout 600 → 1800s).
 - [x] **S4 bucket changes sync on their own** (2026-12-27): bucket list mirrored into a tracked ConfigMap
       (`<release>-s4-buckets`), since Argo CD leaves hooks out of its diff (chart 1.0.1).

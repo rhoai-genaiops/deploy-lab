@@ -55,6 +55,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 - New chart **`mcp-gateway`**.
 - Eval pipeline: MLflow URL fixed (`/mlflow`); Tekton tasks now **fail when the KFP run fails** (eval and doc ingestion).
+- Doc-ingestion pipeline: the `commit-changes` step no longer fails with `invalid upstream 'origin/main'` (it now rebases onto `FETCH_HEAD`).
 - Doc ingestion pipeline: Milvus parameters instead of Llama Stack URLs.
 - S4 chart: changing the bucket list now syncs and creates buckets without a manual hard refresh.
 - Milvus chart: README and logo.
