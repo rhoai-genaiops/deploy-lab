@@ -2,27 +2,18 @@
 kind: Service
 apiVersion: v1
 metadata:
-  name: docling-v0-7-0-predictor
+  name: docling
   namespace: ai501
   labels:
-    app: docling-v0-7-0-predictor
-    component: predictor
+    app: docling
   annotations:
     openshift.io/display-name: Docling Serve
 spec:
-  clusterIP: None
-  ipFamilies:
-    - IPv4
+  type: ClusterIP
+  selector:
+    app: docling
   ports:
     - name: http
       protocol: TCP
-      port: 80
+      port: 5001
       targetPort: 5001
-  internalTrafficPolicy: Cluster
-  clusterIPs:
-    - None
-  type: ClusterIP
-  ipFamilyPolicy: SingleStack
-  sessionAffinity: None
-  selector:
-    app: docling-v0-7-0-predictor

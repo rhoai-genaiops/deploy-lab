@@ -160,6 +160,22 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       cluster uses `0.9`.
 
 ### Other
+- [x] **Docling 1.43 on CPU** (2026-12-27): `ghcr.io/docling-project/docling-serve-cu124:v0.7.0` (GPU, g4dn) →
+      `ghcr.io/docling-project/docling-serve-cpu:v1.43.0` (no RHOAI Docling image exists). On CPU (4–8 cores) the RDU
+      syllabus converts in ~6s and the arXiv paper in notebook 3 in ~30s (19 tables), faster than v0.7 on the GPU.
+      Renamed `docling-v0-7-0-predictor` → **`docling`** (`http://docling.ai501.svc.cluster.local:5001`; not
+      `docling-serve`, whose service-link env vars would clash with `DOCLING_SERVE_*` settings; `enableServiceLinks: false`).
+      API 1.x: `/v1alpha/*` is gone → `/v1/convert/file` (same multipart) and `/v1/convert/source` with
+      `{"sources": [{"kind": "http", "url": ...}]}` (no `http_sources`). Updated the KFP pipeline + defaults,
+      notebooks `5-rag/3-docling` and `5-rag/4-serving-embeddings`, chapter 5 step 6. Tested: pipeline Docling step and
+      notebook 3's function against 1.43.
+      - [ ] **The g4dn GPU node is no longer needed** (Docling was its only user): drop it from the lab automation's GPU
+        setup and `cluster-prep/gpu/create-gpu-machinesets.sh` (saves one g4dn.2xlarge per cluster).
+- [x] **Tekton pipelines fail when KFP fails** (2026-12-27): doc ingestion swallowed every error, evals never checked
+      the run state; both now exit non-zero unless the run `SUCCEEDED` (doc ingestion timeout 600 → 1800s).
+- [x] **S4 bucket changes sync on their own** (2026-12-27): bucket list mirrored into a tracked ConfigMap
+      (`<release>-s4-buckets`), since Argo CD leaves hooks out of its diff (chart 1.0.1).
+- [x] **Milvus chart README + icon** (chart 1.0.1).
 - [x] **Gen AI Playground RAG hit `context_length_exceeded`** (2026-12-27): Llama 3.2 3B repeatedly calls `file_search`
       (even at temperature 0 it searched ~5 times before answering a question asked as a user message), and the
       Playground's dashboard-generated OGX config returns up to 4000 tokens per search (`max_tokens_in_context: 4000`),
