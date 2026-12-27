@@ -6,7 +6,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 ## Headlines (for the short message)
 
 - AI501 now runs on **OpenShift 5.0.6 + OpenShift AI 3.6**.
-- **Llama Stack is gone from Canopy** (RAG, observability, guardrails and agents chapters). OGX stays enabled only for the Gen AI Playground.
+- **Llama Stack is gone from Canopy** (RAG, observability, guardrails, agents, on-prem and model optimization chapters). OGX stays enabled only for the Gen AI Playground.
 - **RAG** uses Milvus directly with a **shared embedding model** served by OpenShift AI.
 - **Guardrails** run through NeMo's own API, now checking both input and output.
 - **Agents** use LangGraph with MCP adapters, and the chapter introduces the **MCP Gateway**.
@@ -47,6 +47,8 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
   - Notebooks 1–4 updated; "Agentic Llamas" → "Agentic Frameworks", notebook → `4-langgraph-agents`.
   - **MCP Gateway** introduced in "Take agents to prod": why → try it in canopy → GitOps in test; notebook section points the agent at the gateway (tools become `calendar_*`, `weather_*`).
   - New extra credit page: **Frameworks vs Harnesses** (framing; activity coming).
+- **Chapter 9, On-prem:** Canopy calls TinyLlama directly (`http://tinyllama-predictor:8080/v1`) instead of through Llama Stack; the guardrails are pointed at TinyLlama too (their LLM judge stays on Llama 3.2).
+- **Chapter 10, Model optimization:** Canopy calls the FP8 model directly (`llama-32-fp8` LLMInferenceService, HTTPS); test/prod configs updated through GitOps, including the guardrails' model; snippets match chapters 5 and 8.
 
 ## Pipelines and charts (genaiops-helmcharts)
 
@@ -55,7 +57,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Doc ingestion pipeline: Milvus parameters instead of Llama Stack URLs.
 - S4 chart: changing the bucket list now syncs and creates buckets without a manual hard refresh.
 - Milvus chart: README and logo.
-- NeMo chart 0.0.4, Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.5 (`mcp` repo).
+- NeMo chart 0.0.5 (model NeMo calls is now a value: `llm`, `judge`), Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.5 (`mcp` repo).
 
 ## Images
 
@@ -75,7 +77,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 ## Still to come / known gaps
 
-- Chapters 9–12 still use Llama Stack (adding models).
+- Chapters 11–12 still use Llama Stack (adding models).
 - Big-picture diagrams and some screenshots to refresh.
 - Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
 - MCP Gateway per-tool security (chapter 8 step 6), Models-as-a-Service, harness activity.

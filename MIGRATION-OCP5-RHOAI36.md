@@ -362,8 +362,16 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [ ] **Big-picture diagrams need redrawing** (`<chapter>/images/big-picture-*.jpg`, one per chapter): the
         chapter 8 one still shows Llama Stack in canopy/test/prod and MinIO; check chapters 3–12 for the same
         (Llama Stack → MCP Gateway / no orchestration layer, MinIO → S4, add the shared embedding model in ai501).
-      - [ ] **Later chapters still use Llama Stack** to add models: 9 (on-prem TinyLlama), 10 (FP8 model),
-        11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
+      - [x] **Chapters 9 and 10 without Llama Stack** (2026-12-27): Canopy calls TinyLlama
+        (`http://tinyllama-predictor:8080/v1`, verified for a dashboard-deployed raw InferenceService with the custom
+        CPU runtime) and FP8 (`https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000/v1`, `llama32-fp8`)
+        directly. **Gotcha found:** since chapter 7, guardrailed chat (the UI's `/summarization/chat`) goes backend →
+        NeMo → NeMo's own main model, so switching the backend's summarization model alone has no effect while shields
+        are on. NeMo chart 0.0.5 makes the models values (`llm` = main, `judge` = self_check_input); the NeMo operator
+        restarts the pod on config change. NeMo also replaces its main model *name* with the request's `model`, so the
+        backend's `shields.model` must match `llm.model`. Chapters 9/10 now update backend (summarization + shields.model)
+        and the guardrails release; chapter 10's GitOps snippets also match chapters 5/8 (`milvus_uri`, `mcp_url`).
+      - [ ] **Later chapters still use Llama Stack** to add models: 11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
         `llama-stack-operator-instance` / `llama-stack-playground` charts and the commented
         `grafana-dashboard-llamastack.yaml`.
