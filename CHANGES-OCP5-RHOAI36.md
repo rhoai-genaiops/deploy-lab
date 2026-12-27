@@ -1,0 +1,82 @@
+# AI501 on OpenShift 5 / OpenShift AI 3.6: list of changes
+
+Running list for the announcement (short message + detailed thread reply). Branch `ocp5-rhoai36` in all repos.
+Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
+
+## Headlines (for the short message)
+
+- AI501 now runs on **OpenShift 5.0.6 + OpenShift AI 3.6**.
+- **Llama Stack is gone from Canopy** (RAG, observability, guardrails and agents chapters). OGX stays enabled only for the Gen AI Playground.
+- **RAG** uses Milvus directly with a **shared embedding model** served by OpenShift AI.
+- **Guardrails** run through NeMo's own API, now checking both input and output.
+- **Agents** use LangGraph with MCP adapters, and the chapter introduces the **MCP Gateway**.
+- **MinIO → S4**; **EvalHub** enabled; newer **Docling**; models served as **LLMInferenceService** (TLS).
+
+## Platform (deploy-lab)
+
+- OpenShift 5.0.6, OpenShift AI 3.6.0 (DataScienceCluster v3).
+- Models moved to `LLMInferenceService` with TLS on (`llama-32`, `llama-32-fp8`, `tinyllama-1b-cpu`); apps updated for HTTPS.
+- Llama 3.2 context raised 20k → 32k (fixes `context_length_exceeded` in the Playground with RAG).
+- New shared embedding model `all-minilm-l6-v2` (Red Hat modelcar) in `ai501`.
+- Docling: `0.7.0` → `1.41` (GPU), renamed to `docling` (`http://docling.ai501.svc.cluster.local:5001`), new `/v1` API, tuned so a whole class can convert at once.
+- MinIO replaced by **S4** (Loki, guardrail models, student namespaces).
+- **EvalHub** enabled for all users.
+- **Red Hat Connectivity Link** installed (needed by LLMInferenceService; also provides MCP Gateway).
+- MCP Gateway support: new Python weather MCP server (Streamable HTTP + SSE), `ReferenceGrant` so student gateways can reach it, students may create gateways in their own namespaces.
+- Community plugins: **Brewet** registered in the 3.6 dashboard.
+- Keycloak from a catalog snapshot (not in the OCP 5 catalog); local `admin` user (htpasswd).
+- Operator versions pinned (manual install plans + approver job); Helm 4 compatible.
+- MLflow and NeMo Guardrails use the OpenShift AI default images; prompt-tracker removed.
+- GPU prep lives in `cluster-prep/` (NVIDIA driver 620.70.10, DCGM exporter pinned so GPU metrics work).
+- Fixes: OpenTelemetry operator restart so it detects cert-manager; console plugins (Pipelines, GitOps) enabled.
+
+## Course content (lab-instructions, experiments, backend)
+
+- **Chapter 3:** wording no longer mentions Llama Stack.
+- **Chapter 5, RAG:**
+  - Milvus + `pymilvus` + the shared embedding model replace Llama Stack.
+  - Notebook `4-using-ogx` → `4-serving-embeddings` (served embeddings, chunk text in Milvus, aliases).
+  - Ingestion pipeline does chunking/embedding itself, `latest` is a real Milvus alias (test), prod pinned to its collection.
+  - New pipeline parameters (`milvus_uri`, `prod_milvus_uri`, `embedding_endpoint`); Docling `/v1` API.
+- **Chapter 6, Observability:** Llama Stack telemetry and token dashboard steps removed; configs updated.
+- **Chapter 7, Guardrails:**
+  - "Llama Stack integration" → "Canopy integration": the backend sends chat through NeMo, which calls the model and applies input **and** output rails.
+  - NeMo chart fixed for 3.6 (HTTPS model, new classifier config); spikee target renamed `nemo_guardrails.py`.
+- **Chapter 8, Agents:**
+  - LangGraph + `langchain-mcp-adapters` replace Llama Stack's Responses API (vLLM's Responses API ignores MCP bindings for Llama 3.2).
+  - Notebooks 1–4 updated; "Agentic Llamas" → "Agentic Frameworks", notebook → `4-langgraph-agents`.
+  - **MCP Gateway** introduced in "Take agents to prod": why → try it in canopy → GitOps in test; notebook section points the agent at the gateway (tools become `calendar_*`, `weather_*`).
+  - New extra credit page: **Frameworks vs Harnesses** (framing; activity coming).
+
+## Pipelines and charts (genaiops-helmcharts)
+
+- New chart **`mcp-gateway`**.
+- Eval pipeline: MLflow URL fixed (`/mlflow`); Tekton tasks now **fail when the KFP run fails** (eval and doc ingestion).
+- Doc ingestion pipeline: Milvus parameters instead of Llama Stack URLs.
+- S4 chart: changing the bucket list now syncs and creates buckets without a manual hard refresh.
+- Milvus chart: README and logo.
+- NeMo chart 0.0.4, Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.5 (`mcp` repo).
+
+## Images
+
+| Image | Tag | What |
+|---|---|---|
+| `quay.io/rhoai-genaiops/canopy-be` | `0.33` | backend without Llama Stack, MCP Gateway support |
+| `quay.io/rhoai-genaiops/codeserver` | `0.10` | workbench with `langchain-mcp-adapters` |
+| `quay.io/rhoai-genaiops/calendar-mcp-server` | `v4` | Streamable HTTP + SSE |
+| `quay.io/rhoai-genaiops/mcp-weather` | `0.1` | new Python weather MCP server |
+| `ghcr.io/docling-project/docling-serve-cu128` | `v1.41.0` | Docling |
+| `quay.io/ckavili/brewet` | `0.1.2-rhoai36` | Brewet frontend rebuilt for 3.6 |
+
+## Automation (rhpds/ai501-genaiops-automation)
+
+- `ocp4_workload_ai501_deploy_lab_ref` to pick the deploy-lab branch; Helm 4; longer waits; operator freeze;
+  NVIDIA driver and DCGM pins; OpenTelemetry restart.
+
+## Still to come / known gaps
+
+- Chapters 9–12 still use Llama Stack (adding models).
+- Big-picture diagrams and some screenshots to refresh.
+- Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
+- MCP Gateway per-tool security (chapter 8 step 6), Models-as-a-Service, harness activity.
+- Rollout: deploy-lab release → automation release → agnosticv bump → merge to `main`.
