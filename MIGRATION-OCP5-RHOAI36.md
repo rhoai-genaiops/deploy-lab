@@ -160,6 +160,12 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
       cluster uses `0.9`.
 
 ### Other
+- [x] **Gen AI Playground RAG hit `context_length_exceeded`** (2026-12-27): Llama 3.2 3B repeatedly calls `file_search`
+      (even at temperature 0 it searched ~5 times before answering a question asked as a user message), and the
+      Playground's dashboard-generated OGX config returns up to 4000 tokens per search (`max_tokens_in_context: 4000`),
+      so the conversation passed `--max-model-len=20000`; OGX then truncates and retries (the flood of searches).
+      Raised `llama-32` and `llama-32-fp8` to `--max-model-len=32768` (KV cache per replica: ~127k / ~152k tokens).
+      Mitigation only: a longer loop can still overflow. Canopy's RAG is unaffected (one search per question).
 - [ ] **llama-stack-image/**: no longer used (OGX default image). Remove once the
       migration is done.
 - [ ] **simple-chat** source is not in this repo (image `quay.io/rhoai-genaiops/simple-chat:0.1`,
