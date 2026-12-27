@@ -138,18 +138,26 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 ## 4. TODO: side tasks
 
 ### Image rebuilds (needed before testing chapters 5–8 end to end)
-- [ ] **Backend image** (`quay.io/rhoai-genaiops/canopy-be`, repo `backend`, branch `ocp5-rhoai36`,
-      `app/Containerfile`): rebuild and push with a new tag, then bump the tag (currently `0.30`) in
-      `backend/chart/templates/deployment.yaml`. The current image still has the Llama Stack code.
-      New code: RAG via Milvus + shared embeddings (ch5), shields via NeMo chat completions (ch7),
-      student-assistant via LangGraph + MCP adapters (ch8). Changed deps in `app/requirements.txt`:
-      `llama-stack-client` removed; `pymilvus==2.5.18`, `langchain-mcp-adapters==0.1.14`, `mcp==1.25.0` added.
-- [ ] **custom-codeserver** (workbench image): rebuild on the new code-server base image, re-check
-      `requirements.txt` / `frozen-requirements.txt` (kfp versions vs RHOAI 3.6 pipelines;
-      `langchain-mcp-adapters==0.1.14` was added for chapter 8; `llama-stack`/`llama-stack-client` can
-      be dropped once chapters 9–12 are migrated), and bump the tag in
-      `toolings/templates/custom-workbench/imagestream.yaml`. Afterwards remove the
-      `%pip install langchain-mcp-adapters` cell from `experiments/8-agents/4-agentic-llamas.ipynb`.
+- [x] **Backend image: `quay.io/rhoai-genaiops/canopy-be:0.32`** (pushed 2026-12-27, digest `sha256:f11e8314429d…`),
+      built from `backend` branch `ocp5-rhoai36` (`app/Containerfile`); `backend/chart/templates/deployment.yaml`
+      now points to it. **Not `0.31`: that tag already existed on Quay (pushed 2026-06-03) and was left untouched.**
+      Contains chapters 5–8 changes (Milvus RAG, NeMo shields, LangGraph + MCP adapters); no `llama-stack-client`.
+      Smoke-tested (app and new libraries import).
+- [x] **Workbench image: `quay.io/rhoai-genaiops/codeserver:10`** (pushed 2026-12-27, digest `sha256:89e8773d04ee…`),
+      from `deploy-lab/custom-codeserver` with `langchain-mcp-adapters==0.1.14` added to
+      **`frozen-requirements.txt`** (the Containerfile installs that file with `--no-deps`, not `requirements.txt`).
+      Tag `10` as requested (existing tags follow `0.x`; retag to `0.10` if that was meant).
+      `toolings/templates/custom-workbench/imagestream.yaml` adds tag `'10'` as the recommended (default) version and
+      keeps `'0.9'` so existing workbenches keep working; the image puller pre-pulls `codeserver:10`.
+      Smoke-tested (notebook libraries, helm, kubeseal, code-server present).
+- How they were built (local podman storage is corrupted and the Mac is arm64 without x86 emulation): OpenShift
+  binary Docker builds on the cluster (native amd64), then `skopeo copy` from the internal registry route to Quay
+  inside the podman machine with the local Quay login. Tags were checked to be free right before each push.
+- [ ] Workbench image follow-ups: it still uses the **old base image digest** (pick the RHOAI 3.6 code-server
+      base and re-check `frozen-requirements.txt` against it); drop `llama-stack`/`llama-stack-client` once
+      chapters 9–12 are migrated; the `%pip install langchain-mcp-adapters` cell in
+      `experiments/8-agents/4-agentic-llamas.ipynb` is now a no-op on `codeserver:10` and can be removed once no
+      cluster uses `0.9`.
 
 ### Other
 - [ ] **llama-stack-image/**: no longer used (OGX default image). Remove once the
