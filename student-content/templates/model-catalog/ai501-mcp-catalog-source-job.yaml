@@ -1,0 +1,240 @@
+---
+# AI501 MCP catalog: the calendar team publishes their MCP server here, so every project can deploy it
+# from the OpenShift AI dashboard (AI hub > MCP servers > Catalog). Needs mcpCatalog/mcpRegistry in
+# OdhDashboardConfig (odh-dashboard/patch-odhdashboard.yaml). The model-registry operator creates the
+# mcp-catalog-sources ConfigMap only if it is missing, so this Job owns its content (same pattern as
+# model-catalog-sources in tinyllama-catalog-source-cleanup-job.yaml; same ServiceAccount).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mcp-catalog-sources-update
+  namespace: rhoai-model-registries
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      restartPolicy: Never
+      serviceAccountName: model-catalog-cleanup-sa
+      containers:
+        - name: update
+          image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Applying mcp-catalog-sources ConfigMap..."
+              oc apply -f - <<'EOF'
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: mcp-catalog-sources
+                namespace: rhoai-model-registries
+                labels:
+                  app: model-catalog
+                  app.kubernetes.io/component: model-catalog
+                  app.kubernetes.io/created-by: model-registry-operator
+                  app.kubernetes.io/instance: model-catalog
+                  app.kubernetes.io/managed-by: model-registry-operator
+                  app.kubernetes.io/name: model-catalog
+                  app.kubernetes.io/part-of: model-catalog
+                  component: model-catalog
+              data:
+                sources.yaml: |
+                  mcp_catalogs:
+                    - name: AI501 MCP Servers
+                      id: ai501_mcp_servers
+                      type: yaml
+                      enabled: true
+                      properties:
+                        yamlCatalogPath: ai501-mcp-servers-catalog.yaml
+                ai501-mcp-servers-catalog.yaml: |
+                  source: Redwood Digital University
+                  mcp_servers:
+                    - name: edu.redwood/calendar-mcp-server
+                      display_name: Redwood Calendar MCP Server
+                      provider: Redwood Digital University
+                      license: apache-2.0
+                      license_link: https://www.apache.org/licenses/LICENSE-2.0
+                      description: MCP server for the Redwood Digital University calendar. Lets agents list, search, create, update and delete academic events (lectures, labs, exams, office hours) through the calendar API. Built and maintained by the calendar team.
+                      readme: |-
+                        # Redwood Calendar MCP Server
+
+                        The calendar team's MCP server for the Redwood Digital University calendar.
+                        It wraps the calendar API so AI agents (like Canopy) can work with academic events.
+
+                        ## Prerequisites
+                        - The Redwood calendar app (calendar API) running in the same project.
+                          Install it with the `canopy-mcp-calendar` Helm chart and `calendarMcpServer.enabled=false`.
+
+                        ## Configuration
+                        - `CALENDAR_API_BASE_URL`: calendar API URL. Default: `http://canopy-mcp-calendar-api:8000`
+                          (the API Service from the Helm chart in the same project).
+                        - `MCP_TRANSPORT`: `both` serves Streamable HTTP on `/mcp` (MCP Gateway, operator checks)
+                          and SSE on `/sse`.
+
+                        ## Endpoints
+                        - Streamable HTTP: `http://<name>:8080/mcp`
+                        - SSE: `http://<name>:8080/sse`
+
+                        Name the deployment `canopy-mcp-calendar-mcp-server` to keep the URLs used in the course.
+                      version: v4
+                      transports:
+                        - http
+                        - sse
+                      logo: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iNiIgeT0iMTAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI0OCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5MTkwYiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iNiIgeT0iMTAiIHdpZHRoPSI1MiIgaGVpZ2h0PSIxNCIgcng9IjYiIGZpbGw9IiNjOTE5MGIiLz48cmVjdCB4PSIxOCIgeT0iNCIgd2lkdGg9IjYiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjMTUxNTE1Ii8+PHJlY3QgeD0iNDAiIHk9IjQiIHdpZHRoPSI2IiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzE1MTUxNSIvPjxnIGZpbGw9IiMxNTE1MTUiPjxyZWN0IHg9IjE2IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iNyIgcng9IjEiLz48cmVjdCB4PSIyOCIgeT0iMzIiIHdpZHRoPSI4IiBoZWlnaHQ9IjciIHJ4PSIxIi8+PHJlY3QgeD0iNDAiIHk9IjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSI3IiByeD0iMSIvPjxyZWN0IHg9IjE2IiB5PSI0NCIgd2lkdGg9IjgiIGhlaWdodD0iNyIgcng9IjEiLz48cmVjdCB4PSIyOCIgeT0iNDQiIHdpZHRoPSI4IiBoZWlnaHQ9IjciIHJ4PSIxIi8+PC9nPjwvc3ZnPg==
+                      repositoryUrl: https://github.com/rhoai-genaiops/mcp
+                      sourceCode: rhoai-genaiops/mcp
+                      publishedDate: "2026-12-28T00:00:00Z"
+                      deploymentMode: local
+                      securityIndicators:
+                        readOnlyTools: false
+                        secureEndpoint: false
+                        verifiedSource: true
+                      artifacts:
+                        - uri: oci://quay.io/rhoai-genaiops/calendar-mcp-server:v4
+                      runtimeMetadata:
+                        defaultPort: 8080
+                        mcpPath: /mcp
+                        prerequisites:
+                          environmentVariables:
+                            - name: CALENDAR_API_BASE_URL
+                              description: Calendar API URL (the API Service of the calendar app in this project)
+                              type: string
+                              required: true
+                              defaultValue: http://canopy-mcp-calendar-api:8000
+                            - name: MCP_TRANSPORT
+                              description: "both = Streamable HTTP on /mcp and SSE on /sse"
+                              type: string
+                              required: true
+                              defaultValue: both
+                      tools:
+                        - name: get_all_events
+                          description: Get all events/schedules from the Redwood Digital University calendar, optionally filtered by category or status.
+                          accessType: read_only
+                          parameters:
+                            - name: category
+                              type: string
+                              description: Event category (e.g. Lecture, Lab, Exam, Office Hours)
+                              required: false
+                            - name: status
+                              type: string
+                              description: Event status filter
+                              required: false
+                        - name: get_event
+                          description: Get detailed information about a specific event by ID.
+                          accessType: read_only
+                          parameters:
+                            - name: event_id
+                              type: string
+                              description: ID of the event
+                              required: true
+                        - name: create_event
+                          description: Create a new academic event in the calendar.
+                          accessType: read_write
+                          parameters:
+                            - name: name
+                              type: string
+                              description: Event name
+                              required: true
+                            - name: category
+                              type: string
+                              description: Event category
+                              required: true
+                            - name: level
+                              type: integer
+                              description: Priority level (1-3)
+                              required: true
+                            - name: start_time
+                              type: string
+                              description: Start time (YYYY-MM-DD HH:MM:SS)
+                              required: true
+                            - name: end_time
+                              type: string
+                              description: End time (YYYY-MM-DD HH:MM:SS)
+                              required: true
+                            - name: content
+                              type: string
+                              description: Event description
+                              required: false
+                        - name: update_event
+                          description: Update an existing event in the calendar.
+                          accessType: read_write
+                          parameters:
+                            - name: event_id
+                              type: string
+                              description: ID of the event
+                              required: true
+                            - name: name
+                              type: string
+                              description: New name
+                              required: false
+                            - name: content
+                              type: string
+                              description: New description
+                              required: false
+                            - name: category
+                              type: string
+                              description: New category
+                              required: false
+                            - name: level
+                              type: integer
+                              description: New priority level (1-3)
+                              required: false
+                            - name: status
+                              type: number
+                              description: New status
+                              required: false
+                            - name: start_time
+                              type: string
+                              description: New start time
+                              required: false
+                            - name: end_time
+                              type: string
+                              description: New end time
+                              required: false
+                        - name: delete_event
+                          description: Delete an event from the calendar.
+                          accessType: read_write
+                          parameters:
+                            - name: event_id
+                              type: string
+                              description: ID of the event
+                              required: true
+                        - name: search_events
+                          description: Search events by name or content.
+                          accessType: read_only
+                          parameters:
+                            - name: query
+                              type: string
+                              description: Search text
+                              required: true
+                        - name: get_upcoming_events
+                          description: Get upcoming events within a specified number of days.
+                          accessType: read_only
+                          parameters:
+                            - name: days
+                              type: integer
+                              description: Number of days to look ahead
+                              required: false
+                            - name: category
+                              type: string
+                              description: Event category filter
+                              required: false
+                        - name: get_events_by_date
+                          description: Get all events for a specific date.
+                          accessType: read_only
+                          parameters:
+                            - name: date
+                              type: string
+                              description: Date (YYYY-MM-DD)
+                              required: true
+                        - name: get_calendar_statistics
+                          description: Get calendar statistics and overview.
+                          accessType: read_only
+                          parameters:
+                            - name: period
+                              type: string
+                              description: Period (week, month or year)
+                              required: false
+              EOF
+              echo "ConfigMap applied successfully"

@@ -450,6 +450,16 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       value. Upgrade caveat: existing Helm-owned Deployment/Service with the same names (fresh installs fine).
       Optional: an "AI501 MCP Servers" catalog source (calendar + weather) so they also show under Catalog,
       and do the same for mcp-weather in deploy-lab.
+      **In progress (2026-12-28):** chart 1.0.6 done (MCPServer + `mcpServersNetworkPolicy`, mcp `2d86a37`);
+      AI501 MCP catalog Job `student-content/templates/model-catalog/ai501-mcp-catalog-source-job.yaml`
+      (calendar entry, env prerequisites with `defaultValue`), applied on nd7zq and loaded by the catalog.
+      Story: the calendar team publishes the MCP server in the catalog; Canopy team installs the calendar
+      app with `calendarMcpServer.enabled=false`, deploys the MCP server from the catalog in canopy, and
+      uses one Argo app with `enabled=true` in test/prod. BFF notes: catalog API needs
+      `namespace=rhoai-model-registries`; the catalog→MCPServer conversion has no env (dialog handles
+      prerequisites) and the default name is the catalog name (`edu.redwood/calendar-mcp-server`), so
+      students must set the name to `canopy-mcp-calendar-mcp-server`. Next: try the dialog, then GitOps,
+      then the ch8 instructions.
 - [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the

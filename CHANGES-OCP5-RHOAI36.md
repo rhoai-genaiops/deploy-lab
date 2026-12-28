@@ -25,6 +25,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - MCP Gateway support: new Python weather MCP server (Streamable HTTP + SSE), `ReferenceGrant` so student gateways can reach it, students may create gateways in their own namespaces.
 - Community plugins: **Brewet** registered in the 3.6 dashboard.
 - Dashboard: **MCP servers** page enabled (`mcpCatalog`, `mcpRegistry` in OdhDashboardConfig).
+- **AI501 MCP catalog**: the Redwood Calendar MCP server is published in the OpenShift AI MCP catalog (`mcp-catalog-sources`), so students can deploy it from the dashboard.
 - Keycloak from a catalog snapshot (not in the OCP 5 catalog); local `admin` user (htpasswd).
 - Operator versions pinned (manual install plans + approver job); Helm 4 compatible.
 - MLflow and NeMo Guardrails use the OpenShift AI default images; prompt-tracker removed.
@@ -60,7 +61,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Doc ingestion pipeline: Milvus parameters instead of Llama Stack URLs.
 - S4 chart: changing the bucket list now syncs and creates buckets without a manual hard refresh.
 - Milvus chart: README and logo.
-- NeMo chart 0.0.5 (model NeMo calls is now a value: `llm`, `judge`), Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.5 (`mcp` repo).
+- NeMo chart 0.0.5 (model NeMo calls is now a value: `llm`, `judge`), Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.6 (`mcp` repo; the MCP server is now an `MCPServer` resource and shows in the dashboard's MCP servers page).
 
 ## Images
 
@@ -85,6 +86,5 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Big-picture diagrams and some screenshots to refresh.
 - Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
 - MCP Gateway per-tool security (chapter 8 step 6), Models-as-a-Service, harness activity.
-- Calendar/weather MCP servers as `MCPServer` resources so they show in the dashboard's MCP servers page.
 - NeMo Guardrails rails as spans in MLflow traces; Brewet intro after DSPA; red-teaming extra credit (Garak).
 - Rollout: deploy-lab release → automation release → agnosticv bump → merge to `main`.
