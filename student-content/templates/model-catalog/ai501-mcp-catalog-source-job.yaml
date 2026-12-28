@@ -64,7 +64,7 @@ spec:
 
                         ## Prerequisites
                         - The Redwood calendar app (calendar API) running in the same project.
-                          Install it with the `canopy-mcp-calendar` Helm chart and `calendarMcpServer.enabled=false`.
+                          Install it with the `canopy-mcp-calendar` Helm chart (default values; the chart leaves the MCP server to this catalog entry).
 
                         ## Configuration
                         - `CALENDAR_API_BASE_URL`: calendar API URL. Default: `http://canopy-mcp-calendar-api:8000`

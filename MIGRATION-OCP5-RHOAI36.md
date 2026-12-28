@@ -454,7 +454,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       AI501 MCP catalog Job `student-content/templates/model-catalog/ai501-mcp-catalog-source-job.yaml`
       (calendar entry, env prerequisites with `defaultValue`), applied on nd7zq and loaded by the catalog.
       Story: University IT publishes the MCP server in the catalog; Canopy team installs the calendar
-      app with `calendarMcpServer.enabled=false`, deploys the MCP server from the catalog in canopy, and
+      app with default values (MCP server off by default), deploys the MCP server from the catalog in canopy, and
       uses one Argo app with `enabled=true` in test/prod. BFF notes: catalog API needs
       `namespace=rhoai-model-registries`; the catalog→MCPServer conversion has no env (dialog handles
       prerequisites) and the default name is the catalog name (`edu.redwood/calendar-mcp-server`), so
@@ -467,8 +467,9 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       ch8 step 1 rewritten (calendar app with `enabled=false`, MCP server from the catalog), ch8 step 4
       adds calendar-mcp + mcp-gateway to test AND prod (backend change stays test-only). Student Argo CD
       can create MCPServer/Gateway/MCPServerRegistration/NetworkPolicy in test and prod.
-      - [ ] Screenshots for the catalog flow (catalog page, details, Deploy dialog, Deployed tab) and
-            re-take `helm-calender-2.png` (YAML view with `calendarMcpServer.enabled: false`).
+      - [ ] Screenshots for the catalog flow (catalog page, details, Deploy dialog, Deployed tab).
+      - Chart default is now `calendarMcpServer.enabled: false` (canopy installs with defaults, no YAML
+        step); GitOps configs and lab-runner set `enabled: true` + `name` explicitly.
       - [ ] Console Helm catalog has calendar chart 1.0.5 until the merge: 1.0.5 has no
             `mcpServersNetworkPolicy`, so a catalog-deployed server is unreachable from the backend and
             the workbench until 1.0.6 is published.
