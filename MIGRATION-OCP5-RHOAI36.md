@@ -480,7 +480,19 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       `redhat-ai-gateway-infra` must not be a Helm resource (the AI Gateway operator takes it over).
       Spike tooling with snapshot/health/rollback: `GenAIOps/maas-spike-nd7zq/` (local).
       - [ ] Fresh-install test of the deploy-lab MaaS changes (pushed 2026-12-28).
-      - [ ] ch12 (socratic model through LiteMaaS + Llama Stack) still needs the same treatment.
+      - [x] ch12 on RHOAI MaaS (2026-12-28, tested as user2 on nd7zq): save-model notebook pushes the modelcar
+            through the internal registry service (`image-registry.openshift-image-registry.svc:5000`; the
+            ~2 GB layer gets "connection reset by peer" on the external route); `maas-model` chart
+            (genaiops-helmcharts) publishes it from `<user>-toolings` via the student's Argo CD:
+            LLMInferenceService on the RHOAI CPU preset (`v3-6-0-kserve-config-llm-template-cpu`; override
+            `VLLM_CPU_KVCACHE_SPACE=1`, the preset's 4 GiB doesn't fit in 8Gi), MaaSModelRef, its own
+            MaaSAuthPolicy `<user>-socratic-model` (only the publisher; a platform policy listing every
+            user's model goes Degraded "N model references are missing" until all students did ch12), and an
+            image-puller RoleBinding in `<user>-canopy`. deploy-lab labels every `<user>-toolings` with
+            `maas.opendatahub.io/gateway-access`. The student adds the model to the `<user>-canopy-test`
+            subscription; the test backend's `socratic-tutor` calls
+            `publishers/<user>-toolings/models/socratic-model` with the existing test key.
+      - [ ] Screenshots for ch12 (Argo CD socratic-model app).
       - [ ] Remove `student-content/templates/litemaas/` once ch12 no longer needs it.
       - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).
       - [ ] Gateway guardrails (AIGuardrail -> NemoGuardrails) parked; see CAI-Field-Manual-MaaS guardrails.md.
