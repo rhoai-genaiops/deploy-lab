@@ -180,8 +180,8 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
     with `pipelines.kubeflow.org`).
 
 - **EvalHub extra credit in ch4 201** (2026-12-28, tested as user2 on nd7zq): `4-extra-credit-evalhub.md`
-  explains MLflow evaluations (your app, your data, results under Observe & monitor) vs EvalHub (standard
-  benchmarks against a model endpoint, Develop & train → Evaluations) and runs `arc_easy` with 10 examples
+  introduces EvalHub (evaluation service with ready benchmarks and collections from LM Evaluation Harness,
+  RAGAS and Garak; you can also bring your own datasets and collections) and runs `arc_easy` with 10 examples
   against `https://llama32-ai501.<domain>/v1`, parameters `{"tokenizer": "unsloth/Llama-3.2-3B-Instruct",
   "num_examples": 10}` (42 s, acc 0.8 / acc_norm 0.7). The dashboard form requires an MLflow
   experiment (students create `evalhub-benchmarks`); EvalHub then also stores the scores as an MLflow run
