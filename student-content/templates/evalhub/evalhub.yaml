@@ -1,0 +1,21 @@
+{{- if .Values.evalhub.enabled }}
+---
+# EvalHub (TrustyAI evaluation service). Multi-tenant (the default): one
+# instance serves every namespace labelled evalhub.trustyai.opendatahub.io/tenant
+# (the userN-canopy projects, see datascienceproject/namespace.yaml).
+# On RHOAI 3.6 the operator creates the RBAC and tenant setup itself.
+apiVersion: trustyai.opendatahub.io/v1
+kind: EvalHub
+metadata:
+  name: evalhub
+  namespace: redhat-ods-applications
+spec:
+  database:
+    type: sqlite
+  env:
+    - name: MLFLOW_TRACKING_URI
+      value: https://mlflow.redhat-ods-applications.svc.cluster.local:8443/mlflow
+  providers:
+{{ toYaml .Values.evalhub.providers | indent 4 }}
+  replicas: 1
+{{- end }}

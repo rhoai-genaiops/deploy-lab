@@ -78,5 +78,5 @@ spec:
           memory: 16Gi
       runtime: guardrails-detector-runtime-prompt-injection
       storage:
-        key: minio-data-connection-detector-models
+        key: s4-data-connection-detector-models
         path: deberta-v3-base-prompt-injection-v2

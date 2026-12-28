@@ -130,6 +130,15 @@ spec:
       labels:
         app: calendar-api-init
     spec:
+      # calendar-api-pvc is ReadWriteOnce and already mounted by the calendar-api
+      # pod, so this job must run on the same node to be able to attach it.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: calendar-api
+              topologyKey: kubernetes.io/hostname
       restartPolicy: Never
       securityContext:
         runAsNonRoot: true

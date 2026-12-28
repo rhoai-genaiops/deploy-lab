@@ -25,6 +25,9 @@ spec:
               protocol: TCP
           env:
             - name: VLLM_GPU_ENDPOINT
-              value: http://llama-32-fp8-predictor.ai501.svc.cluster.local:8080
+              value: https://llama-32-fp8-kserve-workload-svc.ai501.svc.cluster.local:8000
             - name: VLLM_CPU_ENDPOINT
-              value: http://tinyllama-1b-cpu-predictor.ai501.svc.cluster.local:8080
+              value: https://tinyllama-1b-cpu-kserve-workload-svc.ai501.svc.cluster.local:8000
+            # LLMInferenceService endpoints use certificates signed by the OpenShift service CA
+            - name: SSL_CERT_FILE
+              value: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt

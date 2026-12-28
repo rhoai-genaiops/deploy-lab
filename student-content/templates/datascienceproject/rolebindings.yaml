@@ -47,13 +47,14 @@ subjects:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: llama-stack-user{{ $attendee }}-role
+  name: ogx-user{{ $attendee }}-role
   namespace: user{{ $attendee }}-canopy
 rules:
+# RHOAI 3.6: Llama Stack (llamastack.io/LlamaStackDistribution) became OGX (ogx.io/OGXServer)
 - apiGroups:
-  - "llamastack.io"
+  - "ogx.io"
   resources:
-  - llamastackdistributions
+  - ogxservers
   verbs:
   - get
   - list
@@ -66,7 +67,7 @@ rules:
 kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: llama-stack-user{{ $attendee }}-rolebinding
+  name: ogx-user{{ $attendee }}-rolebinding
   namespace: user{{ $attendee }}-canopy
 subjects:
   - kind: User
@@ -75,7 +76,7 @@ subjects:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: llama-stack-user{{ $attendee }}-role
+  name: ogx-user{{ $attendee }}-role
 ---
 # for NeMo Guardrails Orchestrator
 apiVersion: rbac.authorization.k8s.io/v1

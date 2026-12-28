@@ -1,0 +1,20 @@
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: llama32-fp8
+  namespace: ai501
+  labels:
+    app: llama-32-fp8
+spec:
+  path: /
+  to:
+    kind: Service
+    name: llama-32-fp8-kserve-workload-svc
+    weight: 100
+  port:
+    targetPort: https
+  tls:
+    termination: reencrypt  # LLMInferenceService serves TLS (OpenShift service CA)
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

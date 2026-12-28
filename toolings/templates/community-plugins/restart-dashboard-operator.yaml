@@ -1,0 +1,89 @@
+{{- if .Values.communityPlugins.brewet.enabled }}
+# dashboard-operator doesn't watch community-plugins-config and has no periodic resync: it only
+# reads it at startup or on an unrelated reconcile. This hook waits for the operator (it comes up
+# with the DataScienceCluster) and restarts it once so it merges the community plugins.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: community-plugins-restarter
+  namespace: redhat-ods-community-plugins
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: community-plugins-restarter
+  namespace: redhat-ods-applications
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+rules:
+  - apiGroups: [""]
+    resources: [pods, configmaps]
+    verbs: [get, list, watch, delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: community-plugins-restarter
+  namespace: redhat-ods-applications
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: community-plugins-restarter
+subjects:
+  - kind: ServiceAccount
+    name: community-plugins-restarter
+    namespace: redhat-ods-community-plugins
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: community-plugins-restart-dashboard-operator
+  namespace: redhat-ods-community-plugins
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: community-plugins-restarter
+      restartPolicy: OnFailure
+      containers:
+        - name: restart
+          image: {{ .Values.communityPlugins.cliImage }}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -u
+              NS=redhat-ods-applications
+              echo "Waiting for dashboard-operator..."
+              for i in $(seq 1 120); do
+                oc get deploy dashboard-operator -n $NS >/dev/null 2>&1 && \
+                  oc rollout status deploy/dashboard-operator -n $NS --timeout=10s >/dev/null 2>&1 && break
+                sleep 10
+              done
+              echo "Restarting dashboard-operator so it reads community-plugins-config"
+              oc delete pod -n $NS -l app.kubernetes.io/name=dashboard-operator --wait=false
+              for i in $(seq 1 60); do
+                if oc get cm federation-config -n $NS -o jsonpath='{.data.community-federation-config\.json}' 2>/dev/null | grep -q '"brewet"'; then
+                  echo "brewet registered in federation-config"; exit 0
+                fi
+                sleep 10
+              done
+              echo "brewet not in federation-config after 10 minutes"; exit 1
+{{- end }}

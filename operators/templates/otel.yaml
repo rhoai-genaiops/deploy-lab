@@ -21,7 +21,7 @@ metadata:
   namespace: openshift-opentelemetry-operator
 spec:
   channel: stable
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "opentelemetry-product") | nindent 2 }}
   name: opentelemetry-product
   source: redhat-operators
   sourceNamespace: openshift-marketplace

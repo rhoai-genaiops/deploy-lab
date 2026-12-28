@@ -34,14 +34,14 @@
 #     externalStorage:
 #       basePath: ''
 #       bucket: pipeline
-#       host: 'minio-api-user{{ $attendee }}-canopy.{{ $cluster_domain }}'
+#       host: 's4.user{{ $attendee }}-canopy.svc.cluster.local:7480'
 #       port: ''
 #       region: wonderland
 #       s3CredentialsSecret:
 #         accessKey: AWS_ACCESS_KEY_ID
 #         secretKey: AWS_SECRET_ACCESS_KEY
 #         secretName: aws-connection-pipeline
-#       scheme: https
+#       scheme: http
 #   persistenceAgent:
 #     deploy: true
 #     numWorkers: 2

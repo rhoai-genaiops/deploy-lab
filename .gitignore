@@ -15,3 +15,7 @@ canopy-board/server/db/
 *.db
 *.db-shm
 *.db-wal
+
+# helm dependency artifacts (created by "helm dep up")
+toolings/Chart.lock
+toolings/charts/

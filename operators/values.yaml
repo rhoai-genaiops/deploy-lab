@@ -12,3 +12,41 @@
 #     enabled: false
 #   args:
 #     - "--update-status=true"
+# Red Hat build of Keycloak (used by the MCP calendar OAuth exercise).
+# rhbk-operator is not available in the OpenShift 5 redhat-operators catalog,
+# so we install it from an OLM catalog snapshot that still ships it.
+keycloak:
+  catalogImage: quay.io/rhpds/olm_snapshot_redhat_catalog:v4.22_2026_11_11
+  channel: stable-v26.6
+
+# Comma separated list of namespaces where Argo CD gets cluster-scoped access.
+# install.sh fills this in from student-content attendees (user1-toolings,...).
+argocdClusterConfigNamespaces: ""
+
+# ---------------------------------------------------------------------------
+# Operator version pinning
+# ---------------------------------------------------------------------------
+# All Subscriptions use Manual install plan approval and start at the pinned
+# CSV below. The installplan-approver hook job (templates/installplan-approver.yaml)
+# approves ONLY the InstallPlan that installs the pinned CSV, so OLM updates
+# (e.g. RHOAI 3.6.0 -> 3.6.1) wait for manual approval instead of rolling out
+# in the middle of a delivery.
+# To move to a newer version: bump the CSV here and re-run install.sh / helm upgrade.
+installPlanApproval: Manual
+pinnedOperators:
+  - {subscription: rhods-operator,                  namespace: redhat-ods-operator,              csv: rhods-operator.3.6.0}
+  - {subscription: cluster-observability-operator,  namespace: openshift-operators,              csv: cluster-observability-operator.v1.5.6}
+  - {subscription: grafana-operator,                namespace: openshift-operators,              csv: grafana-operator.v5.26.0}
+  - {subscription: kubernetes-imagepuller-operator, namespace: openshift-operators,              csv: kubernetes-imagepuller-operator.v1.1.2}
+  - {subscription: openshift-pipelines-operator-rh, namespace: openshift-operators,              csv: openshift-pipelines-operator-rh.v1.25.0}
+  - {subscription: openshift-gitops-operator,       namespace: openshift-gitops-operator,        csv: openshift-gitops-operator.v1.23.0}
+  - {subscription: cluster-logging,                 namespace: openshift-logging,                csv: cluster-logging.v6.7.2}
+  - {subscription: loki-operator,                   namespace: openshift-operators-redhat,       csv: loki-operator.v6.7.2}
+  - {subscription: opentelemetry-product,           namespace: openshift-opentelemetry-operator, csv: opentelemetry-operator.v0.158.0-202611240509}
+  - {subscription: tempo-product,                   namespace: openshift-tempo-operator,         csv: tempo-operator.v0.22.0-7}
+  - {subscription: rhbk-operator,                   namespace: keycloak,                         csv: rhbk-operator.v26.6.9-opr.1}
+  - {subscription: gitea-operator,                  namespace: gitea-operator,                   csv: gitea-operator.v2.1.0}
+  - {subscription: rhcl-operator,                   namespace: kuadrant-system,                  csv: rhcl-operator.v1.5.2}
+
+# Image used by the installplan-approver job (needs the oc CLI)
+approverImage: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest

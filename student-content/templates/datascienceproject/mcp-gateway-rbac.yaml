@@ -1,0 +1,40 @@
+{{ $attendees := (add1 .Values.attendees | int) }}
+---
+# Lets students run an MCP Gateway in their own namespaces (e.g. installing the mcp-gateway
+# Helm chart from the console in userN-canopy). The namespace admin role doesn't include the
+# Gateway API Gateway kind or the MCP Gateway (mcp.kuadrant.io) kinds.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ai501-mcp-gateway-editor
+rules:
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [gateways, httproutes, referencegrants]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [gateways/status, httproutes/status]
+    verbs: [get, list, watch]
+  - apiGroups: [mcp.kuadrant.io]
+    resources: [mcpgatewayextensions, mcpserverregistrations, mcpvirtualservers]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [mcp.kuadrant.io]
+    resources: [mcpgatewayextensions/status, mcpserverregistrations/status, mcpvirtualservers/status]
+    verbs: [get, list, watch]
+{{- range $attendee := untilStep 1 $attendees 1 }}
+{{- range $env := list "canopy" "test" "prod" }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-gateway-editor
+  namespace: user{{ $attendee }}-{{ $env }}
+subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: user{{ $attendee }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ai501-mcp-gateway-editor
+{{- end }}
+{{- end }}

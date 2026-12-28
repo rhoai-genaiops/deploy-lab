@@ -17,11 +17,10 @@ metadata:
   namespace: gitea-operator
 spec:
   channel: stable
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "gitea-operator") | nindent 2 }}
   name: gitea-operator
   source: redhat-rhpds-gitea
   sourceNamespace: gitea-operator
-  startingCSV: gitea-operator.v2.1.0
 ---
 apiVersion: v1
 kind: Namespace

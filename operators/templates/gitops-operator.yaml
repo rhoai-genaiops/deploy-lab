@@ -15,7 +15,7 @@ metadata:
   namespace: openshift-gitops-operator
 spec:
   channel: latest
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "openshift-gitops-operator") | nindent 2 }}
   name: openshift-gitops-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
@@ -23,6 +23,11 @@ spec:
     env:
       - name: DISABLE_DEFAULT_ARGOCD_INSTANCE
         value: "true"
+      {{- with .Values.argocdClusterConfigNamespaces }}
+      # set by install.sh: user1-toolings,user2-toolings,...
+      - name: ARGOCD_CLUSTER_CONFIG_NAMESPACES
+        value: {{ . | quote }}
+      {{- end }}
 ---
 apiVersion: operators.coreos.com/v1
 kind: OperatorGroup

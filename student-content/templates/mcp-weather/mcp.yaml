@@ -70,25 +70,19 @@ spec:
               - ALL
             readOnlyRootFilesystem: false
             runAsNonRoot: true
-          image: "quay.io/rh-aiservices-bu/mcp-weather:0.1.0-amd64"
+          # Python (FastMCP) weather server from github.com/rhoai-genaiops/mcp (mcp-weather-server):
+          # Streamable HTTP on /mcp (MCP Gateway) and SSE on /sse (Gen AI Playground).
+          image: "quay.io/rhoai-genaiops/mcp-weather:0.1"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 3001
+              containerPort: 8080
               protocol: TCP
           env:
-            - name: MCP_SERVER_HOST
-              value: "0.0.0.0"
-            - name: MCP_SERVER_PORT
-              value: "3001"
-            - name: WEATHER_CACHE_TTL
-              value: "300"
-            - name: WEATHER_API_KEY
-              value: "demo-key"
-            - name: WEATHER_PROVIDER
-              value: "openweathermap"
-            - name: WEATHER_DEMO_MODE
-              value: "true"
+            - name: MCP_TRANSPORT
+              value: "both"
+            - name: MCP_PORT
+              value: "8080"
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 30

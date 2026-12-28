@@ -1,5 +1,12 @@
 ---
-apiVersion: datasciencecluster.opendatahub.io/v2
+# RHOAI 3.6 - DataScienceCluster v3
+# Component mapping from the RHOAI 3.4 (v2) DSC:
+#   modelregistry      -> aiHub
+#   feastoperator      -> data.featureStore
+#   llamastackoperator -> ogx
+#   trainingoperator   -> (removed upstream, use trainer)
+#   dashboard          -> dashboard.standard
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   labels:
@@ -7,37 +14,53 @@ metadata:
   name: default-dsc
 spec:
   components:
-    sparkoperator:
+    aiHub:
+      managementState: Managed
+      instancesNamespace: rhoai-model-registries
+    aigateway:
+      managementState: Removed
+      batchGateway:
+        managementState: Removed
+      modelsAsAService:
+        managementState: Removed
+    aipipelines:
+      managementState: Managed
+    dashboard:
+      standard:
+        managementState: Managed
+      maasPortal:
+        managementState: Removed
+    data:
+      featureStore:
+        managementState: Managed
+    databaseservice:
       managementState: Removed
     kserve:
       managementState: Managed
       rawDeploymentServiceConfig: Headless
-    modelregistry:
+      modelExpress:
+        managementState: Removed
+      nim:
+        managementState: Removed
+    kueue:
+      managementState: Removed
+    mcplifecycleoperator:
       managementState: Managed
-      registriesNamespace: rhoai-model-registries
-    feastoperator:
+    mlflowoperator:
       managementState: Managed
-    trustyai:
-      managementState: Managed
-      mcpGuardrailsMode: false
-    aipipelines:
+    ogx:
       managementState: Managed
     ray:
       managementState: Removed
-    kueue:
-      defaultClusterQueueName: default
-      defaultLocalQueueName: default
+    sparkoperator:
       managementState: Removed
+    trainer:
+      managementState: Removed
+    trustyai:
+      managementState: Managed
+      mcpGuardrailsMode: false
     workbenches:
       managementState: Managed
       workbenchNamespace: rhods-notebooks
-    mlflowoperator:
-      managementState: Managed
-    dashboard:
-      managementState: Managed
-    trainer:
-      managementState: Removed
-    llamastackoperator:
-      managementState: Managed
-    trainingoperator:
-      managementState: Removed
+      workbenchesV2:
+        managementState: Removed

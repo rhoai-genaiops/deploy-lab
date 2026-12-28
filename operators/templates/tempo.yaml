@@ -21,7 +21,7 @@ metadata:
   namespace: openshift-tempo-operator
 spec:
   channel: stable
-  installPlanApproval: Automatic
+  {{- include "ai501.subscriptionPin" (dict "root" $ "subscription" "tempo-product") | nindent 2 }}
   name: tempo-product
   source: redhat-operators
   sourceNamespace: openshift-marketplace

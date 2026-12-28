@@ -1,0 +1,57 @@
+{{- if .Values.communityPlugins.brewet.enabled }}
+# RHOAI 3.6 registers community plugins through this ConfigMap; dashboard-operator validates each
+# entry and merges it into federation-config. The API proxy path becomes /community-plugins/<name>/<pathSuffix>.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: redhat-ods-community-plugins
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: community-plugins-config
+  namespace: redhat-ods-community-plugins
+data:
+  brewet: |
+    {
+      "backend": {
+        "remoteEntry": "/remoteEntry.js",
+        "authorize": false,
+        "tls": false,
+        "service": { "name": "brewet", "namespace": "cp-brewet", "port": 8080 }
+      },
+      "proxyService": [{
+        "pathSuffix": "api",
+        "pathRewrite": "/api",
+        "authorize": true,
+        "tls": false,
+        "service": { "name": "brewet-bff", "namespace": "cp-brewet", "port": 3000 }
+      }]
+    }
+---
+# The dashboard's operator-managed egress policy (dashboard-allow-ports) doesn't allow Brewet's
+# ports (8080 frontend, 3000 BFF). NetworkPolicies are additive, so this opens just those.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dashboard-allow-community-brewet
+  namespace: redhat-ods-applications
+spec:
+  podSelector:
+    matchLabels:
+      app: rhods-dashboard
+      deployment: rhods-dashboard
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cp-brewet
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 3000
+{{- end }}

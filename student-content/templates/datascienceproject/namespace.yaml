@@ -1,4 +1,5 @@
 {{ $attendees := (add1 .Values.attendees | int) }}
+{{- $evalhub := .Values.evalhub.enabled }}
 {{- range $attendee := untilStep 1 $attendees 1 }}
 ---
 kind: Namespace
@@ -9,6 +10,10 @@ metadata:
     kubernetes.io/metadata.name: user{{ $attendee}}-canopy
     opendatahub.io/dashboard: 'true'
     modelmesh-enabled: 'false'
+    {{- if $evalhub }}
+    # EvalHub (multi-tenant) serves namespaces with this label
+    evalhub.trustyai.opendatahub.io/tenant: 'true'
+    {{- end }}
   annotations:
     openshift.io/description: 'user{{ $attendee}} Canopy Experiment Environment'
     openshift.io/display-name: user{{ $attendee}}-canopy

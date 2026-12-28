@@ -1,0 +1,9 @@
+---
+# Connectivity Link instance (Authorino + Limitador) that enforces the
+# AuthPolicies RHOAI creates for LLMInferenceService endpoints
+apiVersion: kuadrant.io/v1beta1
+kind: Kuadrant
+metadata:
+  name: kuadrant
+  namespace: kuadrant-system
+spec: {}

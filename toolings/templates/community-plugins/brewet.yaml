@@ -1,0 +1,257 @@
+{{- if .Values.communityPlugins.brewet.enabled }}
+# Brewet community plugin for the RHOAI 3.6 dashboard.
+# Rendered from github.com/rh-ai-community-plugins/brewet chart 0.1.2 (release as tested on cluster 5w2jq),
+# with the frontend rebuilt for the 3.6 proxy path (/community-plugins/brewet/api).
+# Registration, dashboard egress and the dashboard-operator restart are in the sibling files.
+# Notes: GenAIOps/rh-ai-community-plugins/ENABLE_BREWET_RHOAI_3.6.md
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cp-brewet
+---
+# Source: brewet-chart/templates/bff-serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: brewet-bff
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: bff
+
+---
+# Source: brewet-chart/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: brewet
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+
+---
+# Source: brewet-chart/templates/bff-clusterrole.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: brewet-bff
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: bff
+rules:
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get"]
+
+---
+# Source: brewet-chart/templates/bff-clusterrolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: brewet-bff
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: bff
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: brewet-bff
+subjects:
+  - kind: ServiceAccount
+    name: brewet-bff
+    namespace: cp-brewet
+
+---
+# Source: brewet-chart/templates/bff-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: brewet-bff
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: bff
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3000
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/component: bff
+
+---
+# Source: brewet-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: brewet
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/component: frontend
+
+---
+# Source: brewet-chart/templates/bff-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brewet-bff
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: bff
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: brewet
+      app.kubernetes.io/instance: brewet
+      app.kubernetes.io/component: bff
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: brewet
+        app.kubernetes.io/instance: brewet
+        app.kubernetes.io/component: bff
+    spec:
+      serviceAccountName: brewet-bff
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: bff
+          image: "quay.io/rh-ai-community-plugins/brewet-bff:0.1.2"
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+
+---
+# Source: brewet-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brewet
+  namespace: cp-brewet
+  labels:
+    helm.sh/chart: brewet-chart-0.1.2
+    app.kubernetes.io/name: brewet
+    app.kubernetes.io/instance: brewet
+    app.kubernetes.io/version: "0.1.2"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: brewet
+      app.kubernetes.io/instance: brewet
+      app.kubernetes.io/component: frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: brewet
+        app.kubernetes.io/instance: brewet
+        app.kubernetes.io/component: frontend
+    spec:
+      serviceAccountName: brewet
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: brewet
+          image: {{ .Values.communityPlugins.brewet.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+{{- end }}
