@@ -442,11 +442,16 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       Test: an `MCPServer` with the mcp-weather image in user1-canopy became Accepted/Available/Verified (the
       operator does its own MCP handshake on `config.path`) and created a Deployment, a Service
       (`<name>:<port>`) and a NetworkPolicy. **Gotcha:** the default NetworkPolicy only lets the operator in;
-      add `spec.network.ingressFrom: [{podSelector: {}}]` (same namespace: backend, gateway, workbench); the
-      handshake still passes with it.
+      do NOT use `spec.network.ingressFrom` for that: it REPLACES the operator's rule, locks the operator out
+      and Verified goes False (`context deadline exceeded`; my first test missed it because the old Verified
+      status stuck). Fixed 2026-12-28 (mcp `ed2e396`): the chart's additive NetworkPolicy
+      `<fullname>-allow-mcp-servers` (pods with an `mcp-server` label) allows the same namespace plus
+      `<user>-toolings` (`allowFromToolings`, derived from the release namespace; `allowFromNamespaces` for
+      more). Needed because the evals pipeline's tool unit tests run in `<user>-toolings` and call the MCP
+      server in `<user>-test` (they failed with ConnectTimeout).
       Plan for the canopy-mcp-calendar chart: replace the mcp-server Deployment+Service with an `MCPServer`
       named `<fullname>-mcp-server` (keeps Service name and port 8080, so `:8080/sse` and `/mcp` URLs don't
-      change), `envFrom` the existing ConfigMap, `config.path: /mcp`, `ingressFrom` as above; maybe behind a
+      change), `envFrom` the existing ConfigMap, `config.path: /mcp`, network access via the additive NetworkPolicy; maybe behind a
       value. Upgrade caveat: existing Helm-owned Deployment/Service with the same names (fresh installs fine).
       Optional: an "AI501 MCP Servers" catalog source (calendar + weather) so they also show under Catalog,
       and do the same for mcp-weather in deploy-lab.
