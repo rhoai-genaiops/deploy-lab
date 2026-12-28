@@ -8,6 +8,11 @@ metadata:
   namespace: ai501
   annotations:
     openshift.io/display-name: llama-32
+    {{- if .Values.maas.enabled }}
+    # Published through Models-as-a-Service (chapter 11): callers of the MaaS route need an API key.
+    # The internal workload address used by the earlier chapters is not affected.
+    security.opendatahub.io/enable-auth: "true"
+    {{- end }}
   labels:
     opendatahub.io/dashboard: 'true'
     opendatahub.io/genai-asset: 'true'
@@ -17,6 +22,15 @@ spec:
     uri: 'oci://quay.io/redhat-ai-services/modelcar-catalog:llama-3.2-3b-instruct'
     name: llama32
   replicas: 1
+  {{- if .Values.maas.enabled }}
+  # Route the model through the MaaS gateway (https://maas.<cluster_domain>/<namespace>/<name>)
+  router:
+    route: {}
+    gateway:
+      refs:
+        - name: maas-default-gateway
+          namespace: openshift-ingress
+  {{- end }}
   # One GPU per node: stop the old pod before starting the new one,
   # otherwise a rollout waits forever for a free GPU
   rolloutStrategy:

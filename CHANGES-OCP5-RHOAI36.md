@@ -26,6 +26,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Community plugins: **Brewet** registered in the 3.6 dashboard.
 - Keycloak (RHBK 26.6): the MCP calendar realm adds `mcp-client` to the token audience, required for token introspection (fixes the secured MCP server notebook in chapter 8).
 - CPU models (chapter 9 TinyLlama, chapter 12 socratic model) use the **vLLM CPU runtime that ships with OpenShift AI**; the custom CPU runtime is gone.
+- **Models-as-a-Service from OpenShift AI** replaces LiteMaaS (chapter 11): the platform publishes Llama 3.2 and Llama 3.2 FP8 through the MaaS gateway; participants request their own subscription through GitOps, create API keys, hit a token budget, and connect Canopy (backend `canopy-be:0.36` takes the key from a Secret).
 - Dashboard: **MCP servers** page enabled (`mcpCatalog`, `mcpRegistry` in OdhDashboardConfig).
 - **AI501 MCP catalog**: the Redwood Calendar MCP server is published in the OpenShift AI MCP catalog (`mcp-catalog-sources`), so students can deploy it from the dashboard.
 - Chapter 8: students deploy the calendar MCP server **from the MCP catalog** in canopy (University IT publishes it, the Canopy team runs it), then calendar + MCP Gateway go to **test and prod** via GitOps. The server is now `canopy-calendar-mcp-server` (was `canopy-mcp-calendar-mcp-server`).

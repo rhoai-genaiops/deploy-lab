@@ -431,9 +431,31 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
             `s4-webhook-2.png`, `s4-upload-pdf.gif` (referenced, not created yet).
       - [ ] Merge genaiops-helmcharts to `main` so the chart is published (the toolings
             ApplicationSet, the OpenShift console Helm repo and lab-runner all read `main`).
-- [ ] **Replace LiteMaaS (chapter 11) with RHOAI MaaS.** RHCL/Kuadrant is already installed; enable
-      DSC `aigateway.modelsAsAService` + `dashboard.maasPortal`. deploy-lab `student-content/templates/litemaas/`
-      would go away.
+- [x] **Replace LiteMaaS (chapter 11) with RHOAI MaaS** (2026-12-28, spiked on nd7zq).
+      Platform (deploy-lab, committed locally, NOT pushed until a fresh-install test):
+      `toolings/templates/maas/` (postgres with a generated password kept via lookup; `maas-default-gateway`
+      on `data-science-gateway-class`, host `maas.<cluster_domain>`, default ingress cert, 500m/2Gi
+      options), DSC `aigateway` + `modelsAsAService` Managed (portal stays Removed, dashboard
+      `modelAsService: true`), `install.sh` (pre-creates `redhat-ai-gateway-infra`, passes cluster_domain to
+      toolings, Authorino TLS + RHCL 1.5 re-annotation, gateway `tls-resync`, waits for the
+      `maas-default-gateway-authn-ssl` EnvoyFilter and maas-api health, labels ai501 gateway-access);
+      student-content publishes `llama-32` and `llama-32-fp8` (enable-auth + router gateway ref) with
+      MaaSModelRefs `llama32`, `llama32-fp8` and one MaaSAuthPolicy `ai501-models-access`
+      (system:authenticated). Participants: `maas-subscription` chart (genaiops-helmcharts) via their Argo CD
+      (`toolings/maas-subscription/config.yaml`, USER_NAME prefix). Backend `canopy-be:0.36` (MODEL_API_KEY
+      from `modelApiKey` Secret, public + service CA). ch11 rewritten (lab-instructions `0435856`).
+      Spike findings: publishing does not restart the models and the internal workload URLs keep working
+      without a key; MaaS route without key = 401; model IDs `publishers/ai501/models/<name>` (short name =
+      404); unsubscribed model = 403; over budget = 429 (`rate_limit_exceeded`); no subscription = empty
+      `/v1/models` and no key (`invalid_subscription`); the MaaS cert is public (ZeroSSL); students' Argo CD
+      controller SAs are already cluster-admin (deploy-lab ClusterRoleBindings), so no extra RBAC.
+      `redhat-ai-gateway-infra` must not be a Helm resource (the AI Gateway operator takes it over).
+      Spike tooling with snapshot/health/rollback: `GenAIOps/maas-spike-nd7zq/` (local).
+      - [ ] Fresh-install test of the deploy-lab MaaS changes, then push.
+      - [ ] ch12 (socratic model through LiteMaaS + Llama Stack) still needs the same treatment.
+      - [ ] Remove `student-content/templates/litemaas/` once ch12 no longer needs it.
+      - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).
+      - [ ] Gateway guardrails (AIGuardrail -> NemoGuardrails) parked; see CAI-Field-Manual-MaaS guardrails.md.
 - [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
 - [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
 - [ ] **Slides** that cover Llama Stack.

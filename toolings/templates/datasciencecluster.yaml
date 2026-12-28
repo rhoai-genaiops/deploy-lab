@@ -18,11 +18,12 @@ spec:
       managementState: Managed
       instancesNamespace: rhoai-model-registries
     aigateway:
-      managementState: Removed
+      # Models-as-a-Service (chapter 11): the gateway, postgres and Authorino TLS come with it
+      managementState: {{ if .Values.maas.enabled }}Managed{{ else }}Removed{{ end }}
       batchGateway:
         managementState: Removed
       modelsAsAService:
-        managementState: Removed
+        managementState: {{ if .Values.maas.enabled }}Managed{{ else }}Removed{{ end }}
     aipipelines:
       managementState: Managed
     dashboard:

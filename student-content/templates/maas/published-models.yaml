@@ -1,0 +1,40 @@
+{{- if .Values.maas.enabled }}
+# Models-as-a-Service (chapter 11): the platform team publishes the two shared GPU models.
+# Participants see nothing until they create their own MaaSSubscription (maas-subscription chart).
+{{- range .Values.maas.models }}
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: {{ .name }}
+  namespace: ai501
+  annotations:
+    openshift.io/display-name: {{ .displayName | quote }}
+    openshift.io/description: {{ .description | quote }}
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: {{ .llmInferenceService }}
+{{- end }}
+---
+# Permission: every authenticated user MAY use the shared models. How much (the quota) comes from
+# each participant's own MaaSSubscription.
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: ai501-models-access
+  namespace: models-as-a-service
+  annotations:
+    openshift.io/display-name: "AI501 shared models"
+    openshift.io/description: "All authenticated users may use the AI501 shared models; the quota comes from their own subscription"
+spec:
+  modelRefs:
+    {{- range .Values.maas.models }}
+    - name: {{ .name }}
+      namespace: ai501
+    {{- end }}
+  subjects:
+    groups:
+      - name: system:authenticated
+    users: []
+{{- end }}

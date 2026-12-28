@@ -1,0 +1,111 @@
+{{- if .Values.maas.enabled }}
+# PostgreSQL for OpenShift AI Models-as-a-Service (maas-api stores API keys here).
+# The password is generated once and kept on upgrades (lookup), so maas-api keeps working.
+{{- $existing := lookup "v1" "Secret" "redhat-ods-applications" "postgres-creds" }}
+{{- $pw := randAlphaNum 24 }}
+{{- if $existing }}{{- $pw = index $existing.data "POSTGRES_PASSWORD" | b64dec }}{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-creds
+  namespace: redhat-ods-applications
+type: Opaque
+stringData:
+  POSTGRES_USER: maas
+  POSTGRES_PASSWORD: {{ $pw | quote }}
+  POSTGRES_DB: maas
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: maas-db-config
+  namespace: redhat-ods-applications
+type: Opaque
+stringData:
+  DB_CONNECTION_URL: {{ printf "postgresql://maas:%s@postgres:5432/maas?sslmode=disable" $pw | quote }}
+---
+# On RHOAI 3.5+ maas-api runs in redhat-ai-gateway-infra and needs the secret there too.
+# install.sh creates that namespace before this chart (not as a chart resource: the AI Gateway
+# operator takes it over, and a Helm-owned namespace would then break the next helm upgrade).
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: maas-db-config
+  namespace: redhat-ai-gateway-infra
+type: Opaque
+stringData:
+  DB_CONNECTION_URL: {{ printf "postgresql://maas:%s@postgres.redhat-ods-applications.svc:5432/maas?sslmode=disable" $pw | quote }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: redhat-ods-applications
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.maas.postgres.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: redhat-ods-applications
+spec:
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: redhat-ods-applications
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.maas.postgres.image }}
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRESQL_USER
+              valueFrom: {secretKeyRef: {name: postgres-creds, key: POSTGRES_USER}}
+            - name: POSTGRESQL_PASSWORD
+              valueFrom: {secretKeyRef: {name: postgres-creds, key: POSTGRES_PASSWORD}}
+            - name: POSTGRESQL_DATABASE
+              valueFrom: {secretKeyRef: {name: postgres-creds, key: POSTGRES_DB}}
+            - name: PGDATA
+              value: /var/lib/pgsql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["/usr/libexec/check-container"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/pgsql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+{{- end }}

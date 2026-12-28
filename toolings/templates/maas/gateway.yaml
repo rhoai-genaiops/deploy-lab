@@ -1,0 +1,68 @@
+{{- if .Values.maas.enabled }}
+# The Models-as-a-Service gateway: one OpenAI-compatible endpoint for every published model,
+# https://maas.<cluster_domain>/v1. Authorino checks API keys, Limitador enforces token budgets.
+{{- $cert := .Values.maas.gateway.certificateSecret }}
+{{- if not $cert }}
+{{- $ic := lookup "operator.openshift.io/v1" "IngressController" "openshift-ingress-operator" "default" }}
+{{- $cert = (dig "spec" "defaultCertificate" "name" "" ($ic | default dict)) | default "router-certs-default" }}
+{{- end }}
+---
+# Gateway proxy sizing: 2Gi avoids OOMKills with the Kuadrant Wasm filters; a 500m request keeps
+# the gateway HPA from sitting at max replicas.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: maas-gateway-options
+  namespace: openshift-ingress
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          containers:
+          - name: istio-proxy
+            resources:
+              requests:
+                cpu: 500m
+                memory: 256Mi
+              limits:
+                cpu: "2"
+                memory: 2Gi
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: maas-default-gateway
+  namespace: openshift-ingress
+  annotations:
+    opendatahub.io/managed: "false"
+    security.opendatahub.io/authorino-tls-bootstrap: "true"
+spec:
+  gatewayClassName: {{ .Values.maas.gateway.className }}
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: maas-gateway-options
+  listeners:
+    {{- range list "http" "https" }}
+    - name: {{ . }}
+      hostname: {{ printf "maas.%s" (required "cluster_domain is required for MaaS" $.Values.cluster_domain) }}
+      port: {{ if eq . "http" }}80{{ else }}443{{ end }}
+      protocol: {{ upper . }}
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              maas.opendatahub.io/gateway-access: "true"
+      {{- if eq . "https" }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: {{ $cert }}
+      {{- end }}
+    {{- end }}
+{{- end }}

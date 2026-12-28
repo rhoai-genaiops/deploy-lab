@@ -21,3 +21,17 @@ communityPlugins:
     enabled: true
     # frontend rebuilt with BFF_BASE_URL=/community-plugins/brewet/api (RHOAI 3.6 proxy path)
     image: quay.io/ckavili/brewet:0.1.2-rhoai36
+
+# OpenShift AI Models-as-a-Service (chapter 11). install.sh sets cluster_domain and configures
+# Authorino TLS after this chart is installed.
+cluster_domain: ""
+maas:
+  enabled: true
+  gateway:
+    className: data-science-gateway-class
+    # TLS secret in openshift-ingress for https://maas.<cluster_domain>. Empty: the default
+    # IngressController certificate (or router-certs-default).
+    certificateSecret: ""
+  postgres:
+    image: registry.redhat.io/rhel9/postgresql-16@sha256:18c881e262861c94e59de14b4723c635acc5c5d82ce59297341a2feebc3ab05e
+    storage: 20Gi

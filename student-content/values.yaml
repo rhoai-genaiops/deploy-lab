@@ -23,3 +23,17 @@ evalhub:
     - garak
     - lm-evaluation-harness
     - ragas
+
+# OpenShift AI Models-as-a-Service (chapter 11). The platform (toolings + install.sh) is set up
+# before this chart; here the two shared GPU models are published.
+maas:
+  enabled: true
+  models:
+    - name: llama32
+      llmInferenceService: llama-32
+      displayName: "Llama 3.2 3B Instruct"
+      description: "Llama 3.2 3B on GPU, shared by the AI501 platform team"
+    - name: llama32-fp8
+      llmInferenceService: llama-32-fp8
+      displayName: "Llama 3.2 3B Instruct FP8"
+      description: "Quantized Llama 3.2 3B (FP8) on GPU, shared by the AI501 platform team"
