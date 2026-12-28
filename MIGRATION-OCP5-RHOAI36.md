@@ -473,6 +473,17 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [ ] Console Helm catalog has calendar chart 1.0.5 until the merge: 1.0.5 has no
             `mcpServersNetworkPolicy`, so a catalog-deployed server is unreachable from the backend and
             the workbench until 1.0.6 is published.
+- [ ] **Weather MCP server: return dates in the forecast** (idea, not planned; 2026-12-28). ch8 now uses
+      weather for outdoor scheduling (notebook `5-mcp-gateway.ipynb`, `student-assistant` prompt rule 3:
+      forecast → book 15:00–17:00 on the best day). With Llama 3.2 3B it books an event in most runs, but the
+      forecast only names days ("Wednesday"), so the model often gets the date wrong (next week, even 2024)
+      and sometimes stops before booking; tested ~25 runs on nd7zq, accepted as a small-model limitation
+      (the instructions say so). If needed: print `name (YYYY-MM-DD)` from the NWS period `startTime` in
+      `mcp/mcp-weather-server/server.py`, release `mcp-weather:0.2` (new tag), bump deploy-lab. Don't put an
+      example tool call in the prompt (the model prints it instead of calling) or force more steps (loops).
+      Also: one NWS forecast call timed out (15 s) during testing; the prompt now says not to invent weather.
+- [ ] **Library MCP server** (option for later): a student-centric server published by University IT
+      (book availability, study rooms) instead of or next to weather in the gateway.
 - [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the

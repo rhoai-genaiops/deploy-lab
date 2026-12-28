@@ -49,7 +49,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - **Chapter 8, Agents:**
   - LangGraph + `langchain-mcp-adapters` replace Llama Stack's Responses API (vLLM's Responses API ignores MCP bindings for Llama 3.2).
   - Notebooks 1–4 updated; "Agentic Llamas" → "Agentic Frameworks", notebook → `4-langgraph-agents`.
-  - **MCP Gateway** introduced in "Take agents to prod": why → try it in canopy → GitOps in test; new notebook `5-mcp-gateway.ipynb` points an agent at the gateway (tools become `calendar_*`, `weather_*`).
+  - **MCP Gateway** introduced in "Take agents to prod": why → try it in canopy → GitOps in test; new notebook `5-mcp-gateway.ipynb` points an agent at the gateway (tools become `calendar_*`, `weather_*`); the student assistant uses weather to schedule outdoor activities, and the course now explains local tools vs MCP tools.
   - New extra credit page: **Frameworks vs Harnesses** (framing; activity coming).
 - **Chapter 9, On-prem:** Canopy calls TinyLlama directly (`http://tinyllama-predictor:8080/v1`) instead of through Llama Stack; the guardrails are pointed at TinyLlama too (their LLM judge stays on Llama 3.2).
 - **Chapter 10, Model optimization:** Canopy calls the FP8 model directly (`llama-32-fp8` LLMInferenceService, HTTPS); test/prod configs updated through GitOps, including the guardrails' model; snippets match chapters 5 and 8.
