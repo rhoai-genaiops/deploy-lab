@@ -179,6 +179,15 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
     `oc get applications.argoproj.io` (RHOAI 3.6 adds `applications.app.k8s.io`; `pipelines` also clashes
     with `pipelines.kubeflow.org`).
 
+- **EvalHub extra credit in ch4 201** (2026-12-28, tested as user2 on nd7zq): `4-extra-credit-evalhub.md`
+  explains MLflow evaluations (your app, your data, results under Observe & monitor) vs EvalHub (standard
+  benchmarks against a model endpoint, Develop & train → Evaluations) and runs `arc_easy` with 10 examples
+  against `https://llama32-ai501.<domain>/v1`, parameters `{"tokenizer": "unsloth/Llama-3.2-3B-Instruct",
+  "num_examples": 10}` (42 s, acc 0.8 / acc_norm 0.7). EvalHub only logs to MLflow when an experiment is
+  set; the page says to leave it empty. deploy-lab: `evalhub/user-rolebindings.yaml` (users couldn't create
+  evaluations). Product issues in RHOAI36-KNOWN-ISSUES.md 8-9.
+  - [ ] Screenshots for the EvalHub page; check the exact dashboard field names against the page.
+
 ## 4. TODO: side tasks
 
 ### Image rebuilds (needed before testing chapters 5–8 end to end)

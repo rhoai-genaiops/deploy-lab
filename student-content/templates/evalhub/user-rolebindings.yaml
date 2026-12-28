@@ -1,0 +1,22 @@
+{{- if .Values.evalhub.enabled }}
+# EvalHub tenant RBAC: the operator binds its tenant role (evalhub-<instance>-user, created in every
+# tenant namespace) only to the namespace's service accounts. The dashboard's Evaluations page acts as
+# the logged-in user, so without this binding a participant can't start an evaluation ("Forbidden:
+# create evaluations"). The Role may appear a little after the namespace; the binding resolves then.
+{{- range $attendee := untilStep 1 (add1 .Values.attendees | int) 1 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: user{{ $attendee }}-evalhub-user
+  namespace: user{{ $attendee }}-canopy
+subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: user{{ $attendee }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: evalhub-redhat-ods-applications-user
+{{- end }}
+{{- end }}

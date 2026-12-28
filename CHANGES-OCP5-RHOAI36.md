@@ -28,6 +28,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - CPU models (chapter 9 TinyLlama, chapter 12 socratic model) use the **vLLM CPU runtime that ships with OpenShift AI**; the custom CPU runtime is gone.
 - **Models-as-a-Service from OpenShift AI** replaces LiteMaaS (chapter 11): the platform publishes Llama 3.2 and Llama 3.2 FP8 through the MaaS gateway; participants request their own subscription through GitOps, create API keys, hit a token budget, and connect Canopy (backend `canopy-be:0.36` takes the key from a Secret).
 - Chapter 12: participants **publish their fine-tuned model through MaaS** with GitOps (`maas-model` chart, vLLM on CPU) and Canopy's Socratic tutor calls it through the gateway; no more LiteMaaS or Llama Stack.
+- New extra credit in chapter 4: **benchmarks with EvalHub** (Develop & train → Evaluations) vs your own MLflow evaluations; participants can start evaluations from the dashboard.
 - Dashboard: **MCP servers** page enabled (`mcpCatalog`, `mcpRegistry` in OdhDashboardConfig).
 - **AI501 MCP catalog**: the Redwood Calendar MCP server is published in the OpenShift AI MCP catalog (`mcp-catalog-sources`), so students can deploy it from the dashboard.
 - Chapter 8: students deploy the calendar MCP server **from the MCP catalog** in canopy (University IT publishes it, the Canopy team runs it), then calendar + MCP Gateway go to **test and prod** via GitOps. The server is now `canopy-calendar-mcp-server` (was `canopy-mcp-calendar-mcp-server`).

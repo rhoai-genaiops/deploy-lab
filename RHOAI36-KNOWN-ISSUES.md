@@ -89,6 +89,26 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
 ## 7. `rhbk-operator` is not in the OCP 5 `redhat-operators` catalog
 - **Workaround:** install it from an RHDP OLM catalog snapshot (`operators/values.yaml` → `keycloak.catalogImage`).
 
+## 8. EvalHub: participants can't start evaluations from the dashboard
+- **Symptom:** Develop & train → Evaluations (or `POST /api/v1/evaluations/jobs`) as a project admin:
+  `Forbidden (user=userN, verb=create, resource=evaluations)`.
+- **Cause:** the operator binds its tenant role `evalhub-<instance>-user` in each tenant namespace only to
+  `system:serviceaccounts:<ns>`, not to the namespace's users. The proxy checks `create
+  evaluations.trustyai.opendatahub.io` in the `X-Tenant` namespace as the logged-in user.
+- **Workaround:** RoleBinding per user to that Role (`student-content/templates/evalhub/user-rolebindings.yaml`).
+
+## 9. EvalHub LM Evaluation Harness: in-cluster model endpoints and dataset issues
+- **In-cluster HTTPS endpoints fail with HTTP 502:** the job's local proxy doesn't trust the OpenShift
+  service CA (`x509: certificate signed by unknown authority` against `*-kserve-workload-svc:8000`).
+  Workaround: use the model's public Route (`https://<route>/v1`), whose certificate is publicly trusted.
+- **Completions only:** the adapter always uses lm-eval `local-completions` (`/v1/completions`); there is no
+  `api_style`/chat backend in this build.
+- **IFEval fails:** `Feature type 'Json' not found` (the job image's `datasets` library is older than the
+  current IFEval dataset on Hugging Face).
+- **Gated tokenizers:** the model name is used as the HF tokenizer id; Llama 3.2 is gated. Workaround:
+  benchmark parameter `tokenizer` with a public copy (`unsloth/Llama-3.2-3B-Instruct`). The row-limit
+  parameter is `num_examples`.
+
 ---
 
 ### Behaviour changes (not bugs, but they bit us)
