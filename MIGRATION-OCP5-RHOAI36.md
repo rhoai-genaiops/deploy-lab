@@ -143,6 +143,16 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
   `mcp-client` (`included.client.audience: mcp-client`). A realm import doesn't update an existing realm,
   so existing clusters need the mapper added by hand (done on nd7zq with kcadm).
 
+- **CPU vLLM: product runtime instead of the custom one** (2026-12-28): ch9 TinyLlama and ch12 socratic-model
+  now use `vLLM CPU (x86) ServingRuntime for KServe` (vLLM 0.31). On CPU, `--gpu-memory-utilization` (default
+  0.92) is the share of the pod's memory reserved at startup; with an 8 GiB limit only ~6.3 GiB is free, so
+  vLLM refuses to start. Students add `--max-model-len=2048 --gpu-memory-utilization=0.5` (tested on nd7zq:
+  Ready, 0.45 GiB KV cache = 21.5k tokens, chat OK). Don't use `VLLM_CPU_KVCACHE_SPACE` (GiB; 8 = OOM). The
+  served model name is the deployment name (`{{.Name}}`). Custom `vllm-cpu-template` removed from deploy-lab
+  (and from nd7zq); the image-puller pre-pulls the product image; lab-runner uses the product runtime spec.
+  - [ ] Screenshots: ch9 `tiny-deploy.png`, `tiny-review.png`; ch12 `model-deployment.png`, `custom-args.png`.
+  - [ ] ch12 not tested with the product runtime (Qwen2-0.5B, same arguments).
+
 ## 4. TODO: side tasks
 
 ### Image rebuilds (needed before testing chapters 5–8 end to end)
