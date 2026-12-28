@@ -156,7 +156,7 @@ After running `install.sh`:
 
 4. **Monitor ArgoCD** for GitOps sync status:
    ```bash
-   oc get applications -A
+   oc get applications.argoproj.io -A   # "applications" alone now also matches the app.k8s.io CRD of RHOAI 3.6
    ```
 
 ### GPU Provisioning (AWS)

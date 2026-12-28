@@ -153,6 +153,32 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
   - [ ] Screenshots: ch9 `tiny-deploy.png`, `tiny-review.png`; ch12 `model-deployment.png`, `custom-args.png`.
   - [ ] ch12 not tested with the product runtime (Qwen2-0.5B, same arguments).
 
+- **Tekton pipelines: a fresh 1Gi volume per run** (2026-12-28, genaiops-helmcharts `0bec04b`): evals 0.0.15,
+  prompt promotion 0.0.2, doc ingestion 0.0.11 bind `shared-workspace` with a `volumeClaimTemplate` instead
+  of one shared PVC (overlapping runs raced on the same checkout: "remote origin already exists", which
+  also broke `tool-unit-tests`). Nothing relies on files surviving between runs (git-clone uses
+  DELETE_EXISTING=true; results go to S3/MLflow). **If this causes trouble** (slow run starts while the EBS
+  volume is created, EBS attach limits on nodes, volumes piling up until PipelineRuns are pruned):
+  revert that commit to go back to the shared PVCs. The ch4 webhook now subscribes to
+  `prompt_version.created` only, so a new prompt starts one run instead of two.
+
+- **user2 walkthrough on nd7zq (2026-12-28), chapters 1-11 pass.** Open items it found:
+  - [ ] KFP: the 3.6 pipeline server API rejects the name "Document Ingestion" (lowercase only);
+        check the dashboard import form in `5-grounded-ai/6-populate-test-and-prod.md` step 4.
+  - [ ] CPU capacity: with 2 active users the 3 CPU workers were at 93-99% of requests (shared ai501
+        pieces: TinyLlama 6 cores, two detectors 4 each, Docling 4); student TinyLlama (3 CPU) stays Pending.
+        Review the CPU worker sizing in the lab automation for a full class.
+  - [ ] Workbench SA sometimes misses its `elyra-pipelines-<name>` RoleBinding until the Notebook is
+        reconciled, so the ch4 KFP submit gets 403.
+  - [ ] Grafana app shows Degraded (GrafanaFolder UID condition); set an explicit folder UID in the chart.
+  - [ ] Before the merge, students get pre-migration content: Gitea mirrors GitHub `main`, the
+        ApplicationSets default chart revisions to `main`, the console Helm catalogs serve `main`.
+  - Fixed after the walkthrough: ch11 page 4 (canopy summaries through NeMo -> MaaS), page 5 (own test
+    subscription so GuideLLM doesn't eat the canopy budget; NeMo in test through MaaS), ch10 evaluation
+    notebook FP8 URL, 5-mcp-gateway schedule loop, ch8 intro weather prompt, sealed-secrets target_revision,
+    `oc get applications.argoproj.io` (RHOAI 3.6 adds `applications.app.k8s.io`; `pipelines` also clashes
+    with `pipelines.kubeflow.org`).
+
 ## 4. TODO: side tasks
 
 ### Image rebuilds (needed before testing chapters 5–8 end to end)
