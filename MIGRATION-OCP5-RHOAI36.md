@@ -493,7 +493,8 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
             subscription; the test backend's `socratic-tutor` calls
             `publishers/<user>-toolings/models/socratic-model` with the existing test key.
       - [ ] Screenshots for ch12 (Argo CD socratic-model app).
-      - [ ] Remove `student-content/templates/litemaas/` once ch12 no longer needs it.
+      - [x] `student-content/templates/litemaas/` removed (group + ClusterRole for oauthclients). Still to do:
+            lab-runner m11 installs LiteMaaS; `11-maas/images/before-after-maas.svg` mentions LiteMaaS (diagram, user).
       - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).
       - [ ] Gateway guardrails (AIGuardrail -> NemoGuardrails) parked; see CAI-Field-Manual-MaaS guardrails.md.
       - **MaaS usage dashboards** (Observe & monitor; errors "Loki query_range 502" and "No datasource found
