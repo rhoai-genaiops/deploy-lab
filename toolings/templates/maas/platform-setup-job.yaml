@@ -48,6 +48,9 @@ rules:
   - apiGroups: ["networking.istio.io"]
     resources: ["envoyfilters"]
     verbs: ["get", "list"]
+  - apiGroups: ["dscinitialization.opendatahub.io"]
+    resources: ["dscinitializations"]
+    verbs: ["get", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -121,6 +124,14 @@ spec:
                 done
                 $ok && echo "EnvoyFilter maas-default-gateway-authn-ssl present" \
                   || echo "WARNING: no maas-default-gateway-authn-ssl EnvoyFilter; MaaS calls will return 500 until the gateway is touched again"
+              fi
+
+              echo "== MaaS usage dashboards: RHOAI usage LokiStack (DSCI usageLogs)"
+              # Do NOT also set the MaaS Config usageLogging: it points the usage proxy at a
+              # LokiStack named "usage" (3.5-style manual setup) instead of the DSCI one.
+              if wait_for 600 "DSCInitialization" oc get dsci default-dsci; then
+                oc patch dsci default-dsci --type=merge -p '{"spec":{"monitoring":{"usageLogs":{"size":"1x.demo","storage":{"type":"s3","secretName":"usage-logs-s3","storageClassName":"gp3-csi"}}}}}' \
+                  || echo "WARNING: could not enable DSCI usageLogs"
               fi
 
               echo "== ai501 namespace may attach routes to the MaaS gateway"

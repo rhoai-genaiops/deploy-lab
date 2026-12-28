@@ -243,7 +243,8 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             - name: BUCKETS
-              value: "loki"
+              # loki: cluster logs; usage-logs: the RHOAI usage LokiStack behind the MaaS usage dashboards
+              value: "loki usage-logs"
             - name: AWS_ENDPOINT_URL
               value: "http://s4.openshift-logging.svc:7480"
             # Bucket creation has no LocationConstraint, so sign for the default region.

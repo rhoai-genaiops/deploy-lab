@@ -458,6 +458,13 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [ ] Remove `student-content/templates/litemaas/` once ch12 no longer needs it.
       - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).
       - [ ] Gateway guardrails (AIGuardrail -> NemoGuardrails) parked; see CAI-Field-Manual-MaaS guardrails.md.
+      - **MaaS usage dashboards** (Observe & monitor; errors "Loki query_range 502" and "No datasource found
+        for kind 'LokiDatasource' and name 'usage-logs-all'"): RHOAI creates the usage-logs tenancy proxy and
+        dashboards with MaaS, but the Loki behind them needs DSCI `spec.monitoring.usageLogs` (3.6 deploys
+        LokiStack `data-science-usage-logs-lokistack` + collector). Fixed 2026-12-28: S4 (openshift-logging)
+        bucket `usage-logs`, Secret `usage-logs-s3` in redhat-ods-monitoring, DSCI usageLogs (1x.demo, gp3-csi)
+        set by the `maas-platform-setup` job. Do NOT set MaaS Config `usageLogging: true`: it repoints the
+        proxy at a LokiStack named `usage` (3.5-style manual setup) and breaks the DSCI one.
 - [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
 - [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
 - [ ] **Slides** that cover Llama Stack.
