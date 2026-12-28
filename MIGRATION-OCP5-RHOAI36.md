@@ -458,8 +458,20 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       uses one Argo app with `enabled=true` in test/prod. BFF notes: catalog API needs
       `namespace=rhoai-model-registries`; the catalog→MCPServer conversion has no env (dialog handles
       prerequisites) and the default name is the catalog name (`edu.redwood/calendar-mcp-server`), so
-      students must set the name to `canopy-mcp-calendar-mcp-server`. Next: try the dialog, then GitOps,
-      then the ch8 instructions.
+      students set the name in the dialog. The dialog does NOT prefill the catalog's environmentVariables
+      (only `config.port`/`path`), so students add `env` (CALENDAR_API_BASE_URL, MCP_TRANSPORT=both) in the
+      YAML; without MCP_TRANSPORT the server runs stdio and fails the operator's handshake.
+      **Done (2026-12-28):** renamed to `canopy-calendar-mcp-server` everywhere (backend default + values,
+      tests, ch8 notebooks, lab-instructions ch8/11/12, mcp-gateway values, evals pipeline 0.0.14,
+      llama-stack chart 1.1.56, lab-runner, calendar chart value `calendarMcpServer.name`), canopy-be 0.35,
+      ch8 step 1 rewritten (calendar app with `enabled=false`, MCP server from the catalog), ch8 step 4
+      adds calendar-mcp + mcp-gateway to test AND prod (backend change stays test-only). Student Argo CD
+      can create MCPServer/Gateway/MCPServerRegistration/NetworkPolicy in test and prod.
+      - [ ] Screenshots for the catalog flow (catalog page, details, Deploy dialog, Deployed tab) and
+            re-take `helm-calender-2.png` (YAML view with `calendarMcpServer.enabled: false`).
+      - [ ] Console Helm catalog has calendar chart 1.0.5 until the merge: 1.0.5 has no
+            `mcpServersNetworkPolicy`, so a catalog-deployed server is unreachable from the backend and
+            the workbench until 1.0.6 is published.
 - [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the

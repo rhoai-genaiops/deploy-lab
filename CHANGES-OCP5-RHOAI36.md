@@ -26,6 +26,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Community plugins: **Brewet** registered in the 3.6 dashboard.
 - Dashboard: **MCP servers** page enabled (`mcpCatalog`, `mcpRegistry` in OdhDashboardConfig).
 - **AI501 MCP catalog**: the Redwood Calendar MCP server is published in the OpenShift AI MCP catalog (`mcp-catalog-sources`), so students can deploy it from the dashboard.
+- Chapter 8: students deploy the calendar MCP server **from the MCP catalog** in canopy (the calendar team publishes it, the Canopy team runs it), then calendar + MCP Gateway go to **test and prod** via GitOps. The server is now `canopy-calendar-mcp-server` (was `canopy-mcp-calendar-mcp-server`).
 - Keycloak from a catalog snapshot (not in the OCP 5 catalog); local `admin` user (htpasswd).
 - Operator versions pinned (manual install plans + approver job); Helm 4 compatible.
 - MLflow and NeMo Guardrails use the OpenShift AI default images; prompt-tracker removed.
@@ -67,7 +68,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 | Image | Tag | What |
 |---|---|---|
-| `quay.io/rhoai-genaiops/canopy-be` | `0.34` | backend without Llama Stack, MCP Gateway support, `guardrails:` config |
+| `quay.io/rhoai-genaiops/canopy-be` | `0.35` | backend without Llama Stack, MCP Gateway support, `guardrails:` config, calendar MCP server `canopy-calendar-mcp-server` |
 | `quay.io/rhoai-genaiops/canopy-ui` | `0.13` | removes a leftover Llama Stack "shield violation" handler |
 | `quay.io/rhoai-genaiops/codeserver` | `0.10` | workbench with `langchain-mcp-adapters` |
 | `quay.io/rhoai-genaiops/calendar-mcp-server` | `v4` | Streamable HTTP + SSE |

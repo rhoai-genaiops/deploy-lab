@@ -76,7 +76,7 @@ spec:
                         - Streamable HTTP: `http://<name>:8080/mcp`
                         - SSE: `http://<name>:8080/sse`
 
-                        Name the deployment `canopy-mcp-calendar-mcp-server` to keep the URLs used in the course.
+                        Name the deployment `canopy-calendar-mcp-server` to keep the URLs used in the course.
                       version: v4
                       transports:
                         - http
