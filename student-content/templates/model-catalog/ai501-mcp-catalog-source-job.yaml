@@ -1,5 +1,5 @@
 ---
-# AI501 MCP catalog: the calendar team publishes their MCP server here, so every project can deploy it
+# AI501 MCP catalog: University IT publishes their MCP server here, so every project can deploy it
 # from the OpenShift AI dashboard (AI hub > MCP servers > Catalog). Needs mcpCatalog/mcpRegistry in
 # OdhDashboardConfig (odh-dashboard/patch-odhdashboard.yaml). The model-registry operator creates the
 # mcp-catalog-sources ConfigMap only if it is missing, so this Job owns its content (same pattern as
@@ -55,11 +55,11 @@ spec:
                       provider: Redwood Digital University
                       license: apache-2.0
                       license_link: https://www.apache.org/licenses/LICENSE-2.0
-                      description: MCP server for the Redwood Digital University calendar. Lets agents list, search, create, update and delete academic events (lectures, labs, exams, office hours) through the calendar API. Built and maintained by the calendar team.
+                      description: MCP server for the Redwood Digital University calendar. Lets agents list, search, create, update and delete academic events (lectures, labs, exams, office hours) through the calendar API. Built and maintained by University IT.
                       readme: |-
                         # Redwood Calendar MCP Server
 
-                        The calendar team's MCP server for the Redwood Digital University calendar.
+                        University IT's MCP server for the Redwood Digital University calendar.
                         It wraps the calendar API so AI agents (like Canopy) can work with academic events.
 
                         ## Prerequisites
