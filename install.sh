@@ -142,9 +142,6 @@ done
 
 log_step "Step 2/5: Installing shared toolings"
 helm dep up toolings
-# Models-as-a-Service: maas-api runs in redhat-ai-gateway-infra and reads its DB secret there.
-# Pre-create the namespace (the AI Gateway operator adopts it), so the chart can put the secret in it.
-oc create namespace redhat-ai-gateway-infra --dry-run=client -o yaml | oc apply -f -
 # Helm waits for the S4 bucket hook job (Loki storage), hence the timeout.
 helm upgrade --install ai501-toolings toolings \
     --namespace "${NAMESPACE}" \
@@ -170,28 +167,6 @@ oc patch dscinitialization default-dsci --type merge -p '{
 log_info "Wait for DataScienceCluster to become Ready"
 wait_until "DataScienceCluster default-dsc" oc get datasciencecluster default-dsc
 oc wait datasciencecluster/default-dsc --for=condition=Ready --timeout="${WAIT_TIMEOUT}s"
-
-log_info "Models-as-a-Service: Authorino TLS between the MaaS gateway and Authorino"
-# The Kuadrant operator creates the Authorino instance, so it is configured here, not in the chart.
-# On RHCL 1.5 the Authorino operator drops the serving-cert annotation when it adopts the Service,
-# so annotate it after Authorino exists (RHOAIENG-103136).
-wait_until "Authorino instance" oc get authorino authorino -n kuadrant-system
-oc annotate svc authorino-authorino-authorization -n kuadrant-system \
-    service.beta.openshift.io/serving-cert-secret-name=authorino-server-cert --overwrite
-wait_until "Authorino serving certificate" oc get secret authorino-server-cert -n kuadrant-system
-oc patch authorino authorino -n kuadrant-system --type=merge \
-    -p '{"spec":{"listener":{"tls":{"enabled":true,"certSecretRef":{"name":"authorino-server-cert"}}}}}'
-oc -n kuadrant-system set env deployment/authorino \
-    SSL_CERT_FILE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt \
-    REQUESTS_CA_BUNDLE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt
-oc rollout status deployment/authorino -n kuadrant-system --timeout="${WAIT_TIMEOUT}s"
-# The gateway may have been reconciled before TLS was on; touch it so odh-model-controller creates
-# the TLS EnvoyFilter to Authorino (without it every MaaS call returns 500).
-oc annotate gateway maas-default-gateway -n openshift-ingress maas.opendatahub.io/tls-resync="$(date +%s)" --overwrite
-wait_until "MaaS gateway TLS EnvoyFilter" oc get envoyfilter maas-default-gateway-authn-ssl -n openshift-ingress
-wait_until "maas-api healthy" sh -c "curl -sk -m 10 https://maas.${CLUSTER_DOMAIN}/maas-api/health | grep -q healthy"
-# The shared models in ai501 are published through the MaaS gateway (student-content)
-oc label namespace "${NAMESPACE}" maas.opendatahub.io/gateway-access=true --overwrite
 
 log_info "Giving the data-science OTel collector more memory (default 256Mi is too low with many students)"
 wait_until "OpenTelemetryCollector data-science-collector (RHOAI monitoring)" \

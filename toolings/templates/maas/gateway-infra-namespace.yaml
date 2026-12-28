@@ -1,0 +1,13 @@
+{{- if and .Values.maas.enabled (not (lookup "v1" "Namespace" "" "redhat-ai-gateway-infra")) }}
+# maas-api runs in redhat-ai-gateway-infra and reads its DB secret (postgres.yaml) there. The namespace
+# must exist before that secret, but it can't be a regular chart resource: the AI Gateway operator takes
+# it over when MaaS is enabled, and a Helm-owned namespace would then break the next helm upgrade.
+# A hook resource is not owned by the release; it is only rendered when the namespace is missing.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: redhat-ai-gateway-infra
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-20"
+{{- end }}

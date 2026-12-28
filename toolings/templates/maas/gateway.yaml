@@ -1,6 +1,12 @@
 {{- if .Values.maas.enabled }}
 # The Models-as-a-Service gateway: one OpenAI-compatible endpoint for every published model,
 # https://maas.<cluster_domain>/v1. Authorino checks API keys, Limitador enforces token budgets.
+{{- $domain := .Values.cluster_domain }}
+{{- if not $domain }}
+{{- $ingress := lookup "config.openshift.io/v1" "Ingress" "" "cluster" }}
+{{- $domain = dig "spec" "domain" "" ($ingress | default dict) }}
+{{- end }}
+{{- $domain = required "cluster_domain is required for MaaS (not found in the cluster Ingress config)" $domain }}
 {{- $cert := .Values.maas.gateway.certificateSecret }}
 {{- if not $cert }}
 {{- $ic := lookup "operator.openshift.io/v1" "IngressController" "openshift-ingress-operator" "default" }}
@@ -47,7 +53,7 @@ spec:
   listeners:
     {{- range list "http" "https" }}
     - name: {{ . }}
-      hostname: {{ printf "maas.%s" (required "cluster_domain is required for MaaS" $.Values.cluster_domain) }}
+      hostname: {{ printf "maas.%s" $domain }}
       port: {{ if eq . "http" }}80{{ else }}443{{ end }}
       protocol: {{ upper . }}
       allowedRoutes:

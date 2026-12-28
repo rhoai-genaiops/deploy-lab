@@ -432,13 +432,15 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [ ] Merge genaiops-helmcharts to `main` so the chart is published (the toolings
             ApplicationSet, the OpenShift console Helm repo and lab-runner all read `main`).
 - [x] **Replace LiteMaaS (chapter 11) with RHOAI MaaS** (2026-12-28, spiked on nd7zq).
-      Platform (deploy-lab, committed locally, NOT pushed until a fresh-install test):
+      Platform (deploy-lab), self-contained in the charts so it works from install.sh AND from the
+      RHDP automation (which repeats install.sh's helm steps instead of running it):
       `toolings/templates/maas/` (postgres with a generated password kept via lookup; `maas-default-gateway`
-      on `data-science-gateway-class`, host `maas.<cluster_domain>`, default ingress cert, 500m/2Gi
-      options), DSC `aigateway` + `modelsAsAService` Managed (portal stays Removed, dashboard
-      `modelAsService: true`), `install.sh` (pre-creates `redhat-ai-gateway-infra`, passes cluster_domain to
-      toolings, Authorino TLS + RHCL 1.5 re-annotation, gateway `tls-resync`, waits for the
-      `maas-default-gateway-authn-ssl` EnvoyFilter and maas-api health, labels ai501 gateway-access);
+      on `data-science-gateway-class`, host `maas.<cluster_domain>` (looked up from the cluster Ingress
+      config when not passed), default ingress cert, 500m/2Gi options; `redhat-ai-gateway-infra` as a
+      pre-install hook only when missing; post-install/upgrade hook Job `maas-platform-setup`: Authorino
+      TLS + RHCL 1.5 re-annotation, gateway `tls-resync` until the `maas-default-gateway-authn-ssl`
+      EnvoyFilter exists, ai501 gateway-access label; warns instead of failing), DSC `aigateway` +
+      `modelsAsAService` Managed (portal stays Removed, dashboard `modelAsService: true`);
       student-content publishes `llama-32` and `llama-32-fp8` (enable-auth + router gateway ref) with
       MaaSModelRefs `llama32`, `llama32-fp8` and one MaaSAuthPolicy `ai501-models-access`
       (system:authenticated). Participants: `maas-subscription` chart (genaiops-helmcharts) via their Argo CD
@@ -451,7 +453,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       controller SAs are already cluster-admin (deploy-lab ClusterRoleBindings), so no extra RBAC.
       `redhat-ai-gateway-infra` must not be a Helm resource (the AI Gateway operator takes it over).
       Spike tooling with snapshot/health/rollback: `GenAIOps/maas-spike-nd7zq/` (local).
-      - [ ] Fresh-install test of the deploy-lab MaaS changes, then push.
+      - [ ] Fresh-install test of the deploy-lab MaaS changes (pushed 2026-12-28).
       - [ ] ch12 (socratic model through LiteMaaS + Llama Stack) still needs the same treatment.
       - [ ] Remove `student-content/templates/litemaas/` once ch12 no longer needs it.
       - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).

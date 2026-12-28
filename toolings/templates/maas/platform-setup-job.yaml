@@ -1,0 +1,129 @@
+{{- if .Values.maas.enabled }}
+# Models-as-a-Service setup that a chart can't template, because the objects belong to operators:
+#  - Authorino TLS (the Kuadrant operator creates the Authorino instance). On RHCL 1.5 the Authorino
+#    operator drops the serving-cert annotation when it adopts the Service, so re-annotate it here
+#    (RHOAIENG-103136).
+#  - Touch the MaaS gateway so odh-model-controller creates the TLS EnvoyFilter to Authorino once TLS
+#    is on (without it every MaaS call returns 500).
+#  - Label the ai501 namespace so its published models may attach to the MaaS gateway.
+# The job warns instead of failing on the MaaS-specific waits: MaaS is only needed in chapter 11 and
+# must not break the rest of the lab install.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: maas-platform-setup
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ai501-maas-platform-setup
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+rules:
+  - apiGroups: ["operator.authorino.kuadrant.io"]
+    resources: ["authorinos"]
+    verbs: ["get", "list", "patch"]
+  - apiGroups: [""]
+    resources: ["services", "namespaces"]
+    verbs: ["get", "patch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: ["gateways"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["networking.istio.io"]
+    resources: ["envoyfilters"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ai501-maas-platform-setup
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+subjects:
+  - kind: ServiceAccount
+    name: maas-platform-setup
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ai501-maas-platform-setup
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: maas-platform-setup
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 1500
+  template:
+    spec:
+      serviceAccountName: maas-platform-setup
+      restartPolicy: Never
+      containers:
+        - name: setup
+          image: registry.redhat.io/openshift4/ose-cli-rhel9:latest
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -u
+              wait_for() { # wait_for <seconds> <description> <command...>
+                local limit=$1 desc=$2; shift 2
+                for ((t=0; t<limit; t+=10)); do "$@" >/dev/null 2>&1 && return 0; sleep 10; done
+                echo "WARNING: timed out after ${limit}s waiting for: ${desc}"; return 1
+              }
+
+              echo "== Authorino TLS"
+              if wait_for 900 "Authorino instance" oc get authorino authorino -n kuadrant-system; then
+                oc annotate svc authorino-authorino-authorization -n kuadrant-system \
+                  service.beta.openshift.io/serving-cert-secret-name=authorino-server-cert --overwrite
+                wait_for 300 "Authorino serving certificate" oc get secret authorino-server-cert -n kuadrant-system
+                oc patch authorino authorino -n kuadrant-system --type=merge \
+                  -p '{"spec":{"listener":{"tls":{"enabled":true,"certSecretRef":{"name":"authorino-server-cert"}}}}}'
+                oc -n kuadrant-system set env deployment/authorino \
+                  SSL_CERT_FILE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt \
+                  REQUESTS_CA_BUNDLE=/etc/ssl/certs/openshift-service-ca/service-ca-bundle.crt
+                oc rollout status deployment/authorino -n kuadrant-system --timeout=600s || true
+              fi
+
+              echo "== MaaS gateway TLS EnvoyFilter"
+              if wait_for 600 "MaaS gateway" oc get gateway maas-default-gateway -n openshift-ingress; then
+                ok=false
+                for attempt in 1 2 3 4 5 6; do
+                  oc annotate gateway maas-default-gateway -n openshift-ingress \
+                    maas.opendatahub.io/tls-resync="$(date +%s)" --overwrite
+                  if wait_for 120 "maas-default-gateway-authn-ssl" oc get envoyfilter maas-default-gateway-authn-ssl -n openshift-ingress; then
+                    ok=true; break
+                  fi
+                done
+                $ok && echo "EnvoyFilter maas-default-gateway-authn-ssl present" \
+                  || echo "WARNING: no maas-default-gateway-authn-ssl EnvoyFilter; MaaS calls will return 500 until the gateway is touched again"
+              fi
+
+              echo "== ai501 namespace may attach routes to the MaaS gateway"
+              oc label namespace {{ .Release.Namespace }} maas.opendatahub.io/gateway-access=true --overwrite
+              echo "MaaS platform setup done"
+{{- end }}
