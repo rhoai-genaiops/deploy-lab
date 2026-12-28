@@ -135,6 +135,14 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 
 ---
 
+- **RHBK 26.6 introspection needs the client in the token audience** (2026-12-28): ch8 step 6 notebook
+  (`6-mcp-servers-auth.ipynb`) failed at Step 3 with "unhandled errors in a TaskGroup". Keycloak logged
+  `INTROSPECT_TOKEN_ERROR ... Client 'mcp-client' is not in the token audience`, so introspection returned
+  `active=false` and mcp-server-auth answered 401. The realm only put the MCP server URL in `aud`. Fixed in
+  `student-content/templates/keycloak/mcp-calendar-realm-import.yaml` with a second audience mapper on
+  `mcp-client` (`included.client.audience: mcp-client`). A realm import doesn't update an existing realm,
+  so existing clusters need the mapper added by hand (done on nd7zq with kcadm).
+
 ## 4. TODO: side tasks
 
 ### Image rebuilds (needed before testing chapters 5–8 end to end)

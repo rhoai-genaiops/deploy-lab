@@ -24,6 +24,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - **Red Hat Connectivity Link** installed (needed by LLMInferenceService; also provides MCP Gateway).
 - MCP Gateway support: new Python weather MCP server (Streamable HTTP + SSE), `ReferenceGrant` so student gateways can reach it, students may create gateways in their own namespaces.
 - Community plugins: **Brewet** registered in the 3.6 dashboard.
+- Keycloak (RHBK 26.6): the MCP calendar realm adds `mcp-client` to the token audience, required for token introspection (fixes the secured MCP server notebook in chapter 8).
 - Dashboard: **MCP servers** page enabled (`mcpCatalog`, `mcpRegistry` in OdhDashboardConfig).
 - **AI501 MCP catalog**: the Redwood Calendar MCP server is published in the OpenShift AI MCP catalog (`mcp-catalog-sources`), so students can deploy it from the dashboard.
 - Chapter 8: students deploy the calendar MCP server **from the MCP catalog** in canopy (University IT publishes it, the Canopy team runs it), then calendar + MCP Gateway go to **test and prod** via GitOps. The server is now `canopy-calendar-mcp-server` (was `canopy-mcp-calendar-mcp-server`).

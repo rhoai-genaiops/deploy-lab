@@ -121,6 +121,20 @@ spec:
               access.token.claim: "true"
               # MCP server audience - embedded in token for validation
               included.custom.audience: "https://mcp-server-mcp-calendar.{{ $cluster_domain }}"
+          # RHBK 26.6 only lets a client introspect tokens that list it in their audience. The MCP server
+          # introspects as mcp-client, so mcp-client must be in "aud" too (otherwise: "Client 'mcp-client'
+          # is not in the token audience", introspection returns active=false and the server answers 401).
+          - name: mcp-client-audience
+            protocol: openid-connect
+            protocolMapper: oidc-audience-mapper
+            consentRequired: false
+            config:
+              id.token.claim: "false"
+              lightweight.claim: "false"
+              access.token.claim: "true"
+              introspection.token.claim: "true"
+              userinfo.token.claim: "false"
+              included.client.audience: "mcp-client"
 
         # Default client scopes (including mcp:tools)
         defaultClientScopes:
