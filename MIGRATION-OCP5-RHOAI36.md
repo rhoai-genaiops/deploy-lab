@@ -430,6 +430,26 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       backend only, new image `canopy-be:0.35` (check the tag is free). Alternatives rejected: autolog or NeMo
       OTel tracing inside the NeMo pod (custom image or MLflow credentials there, and a separate trace).
       Teaching angle: autolog for in-process calls, custom spans for services autolog can't see.
+- [ ] **Calendar MCP server in the dashboard's "MCP servers" page** (investigated 2026-12-28 on nd7zq).
+      deploy-lab now sets `mcpCatalog: true` and `mcpRegistry: true` in OdhDashboardConfig. The page is served
+      by the `model-registry-ui` BFF (kubeflow/hub): **Deployed** (`/api/v1/mcp_deployments`) lists
+      `MCPServer` CRs (`mcp.x-k8s.io/v1beta1`, MCP lifecycle operator, DSC component `mcplifecycleoperator`
+      is Managed) in the selected project; **Catalog** (`/api/v1/mcp_catalog`) reads `mcp_catalogs` from the
+      `mcp-catalog-sources` ConfigMap in `rhoai-model-registries` (empty today), with entries in the same YAML
+      format as the built-in `/shared-data/*-mcp-servers-catalog.yaml` (artifacts oci uri, runtimeMetadata
+      port/path/args, tools). Annotations `mcp.opendatahub.io/catalog-server`, `registry-server`,
+      `registry-version` link a deployment back to its catalog or registry entry.
+      Test: an `MCPServer` with the mcp-weather image in user1-canopy became Accepted/Available/Verified (the
+      operator does its own MCP handshake on `config.path`) and created a Deployment, a Service
+      (`<name>:<port>`) and a NetworkPolicy. **Gotcha:** the default NetworkPolicy only lets the operator in;
+      add `spec.network.ingressFrom: [{podSelector: {}}]` (same namespace: backend, gateway, workbench); the
+      handshake still passes with it.
+      Plan for the canopy-mcp-calendar chart: replace the mcp-server Deployment+Service with an `MCPServer`
+      named `<fullname>-mcp-server` (keeps Service name and port 8080, so `:8080/sse` and `/mcp` URLs don't
+      change), `envFrom` the existing ConfigMap, `config.path: /mcp`, `ingressFrom` as above; maybe behind a
+      value. Upgrade caveat: existing Helm-owned Deployment/Service with the same names (fresh installs fine).
+      Optional: an "AI501 MCP Servers" catalog source (calendar + weather) so they also show under Catalog,
+      and do the same for mcp-weather in deploy-lab.
 - [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the
