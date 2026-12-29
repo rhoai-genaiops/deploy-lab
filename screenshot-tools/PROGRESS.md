@@ -1,0 +1,23 @@
+# Screenshot progress (sjwz6, user1) — brief in memory screenshot-workflow.md
+- ch2,ch3,ch4 done (uncommitted in lab-instructions). S4 chart fix committed dedcc27.
+- ch5 RAG: in progress
+- ch5 p1 playground: playground, ask-question, upload-doc, grounded-answer (NEW) captured. Playground "Knowledge" tab is now "RAG" tab in Settings.
+- lib: locale en-US + fixnum() (mac renders number inputs as 0,1)
+- ch5 p3,p5,p6 done (milvus, attu, S4 login/documents, KFP import/run, MLflow run experiment, rag9/10, attu collections). gif placeholder s4-upload-pdf.gif
+- ch5 p7 done (information-search prompt + alias; backend config pushed; test RAG verified)
+- ch5 p8 done. p7 reordered (prod alias after config push; promotion fails otherwise)
+- ch5 p9 shots done; FINDING: one S4 UI upload -> 2 notifications -> 2 doc-ingestion runs
+- ch5 DONE. Duplicate run fails: both create genaiops_<YYYY_MM_DD_HH_MM> in prod Milvus -> 'collection not loaded'. Report.
+- ch6 AI Watcher: starting
+- ch6 p2 done (metrics+grafana); grafana chart 0.0.13 folderRef fix local uncommitted (dup folder)
+- ch6 p3 logging done
+- ch6 p4 tracing done
+- ch6 p5 feedback mlflow shots done; eval dataset in user1-test has 1 record (dup removed)
+- ch6 p5 done (A/B tested; champion alias on v2, challenger v3; ab config pushed), p6 done (UI dash Active Requests/Backend Request Duration no data - report)
+- ch6 p7 done (GEPA v4, compare runs, model training); reverted test config (latest, feedback/ab false)
+- ch7 p1-3,p5 done (backend helm upgrade in user1-canopy BLOCKED by auto mode - needs user); ch8 p0,p1 done incl new MCP catalog shots
+- ch8 done (p0,p1+MCP catalog,p4 flow tested, p5 agent-traces/unit-test-step)
+- ch9 done (new 5-step wizard, tiny-project NEW, tiny-args NEW; p2 nav + release name nemo-guardrails-orchestrator). p2 backend upgrade not tested (blocked)
+- ch10 done (edit-workbench, cpu-memory, fp8-backend-upgrade(2)); FP8 endpoint verified
+- ch11 done: Gen AI studio > API keys (tabs API keys / My subscriptions); shots no-subscription, subscription, create-key (90 days), key-created, keys-list, nemo-upgrade. p3-p5 verified end to end (429 at 300 tpm, kubeseal, test backend via MaaS)
+- ch12 done: workbench shots, registry, uri, prompt. nb2 training OK, nb4 register OK (needs oc login as user), socratic-model via MaaS + test backend /socratic-tutor OK
