@@ -16,6 +16,9 @@ metadata:
     openshift.io/description: 'user{{ $attendee}} GenAIOps Toolings Project'
     openshift.io/display-name: user{{ $attendee}}-toolings
     openshift.io/requester: user{{ $attendee}}
+    # OpenShift Pipelines prunes old pipeline runs (and their workspace PVCs) here: keep the last 5, every 6 hours
+    operator.tekton.dev/prune.keep: "5"
+    operator.tekton.dev/prune.schedule: "0 */6 * * *"
 spec:
   finalizers:
     - kubernetes

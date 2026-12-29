@@ -36,6 +36,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - Operator versions pinned (manual install plans + approver job); Helm 4 compatible.
 - MLflow and NeMo Guardrails use the OpenShift AI default images; prompt-tracker removed.
 - GPU prep lives in `cluster-prep/` (NVIDIA driver 620.70.10, DCGM exporter pinned so GPU metrics work).
+- Pipeline runs in `userN-toolings` are pruned every 6 hours (last 5 kept), so their 1Gi workspace volumes don't pile up.
 - Fixes: OpenTelemetry operator restart so it detects cert-manager; console plugins (Pipelines, GitOps) enabled.
 
 ## Course content (lab-instructions, experiments, backend)
