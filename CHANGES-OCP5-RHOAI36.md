@@ -81,11 +81,12 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 | `quay.io/rhoai-genaiops/mcp-weather` | `0.1` | new Python weather MCP server |
 | `ghcr.io/docling-project/docling-serve-cu128` | `v1.41.0` | Docling |
 | `quay.io/ckavili/brewet` | `0.1.2-rhoai36` | Brewet frontend rebuilt for 3.6 |
-| `quay.io/rhoai-genaiops/lab-runner` | `0.0.9` | fast-forward runner for the new chapters (no Llama Stack, RHOAI MaaS, MCP Gateway) |
+| `quay.io/rhoai-genaiops/lab-runner` | `0.0.10` | fast-forward runner for the new chapters (no Llama Stack, RHOAI MaaS, MCP Gateway); 0.0.10 puts the evals webhook on `genaiops-gitops` |
 
 ## Lab runner (fast-forward)
 
 - Rewritten for the new chapters: Milvus + shared embedding model (5), NeMo Guardrails in canopy/test/prod (7), calendar MCP server + MCP Gateway (8), TinyLlama on the product CPU runtime (9), FP8 (10), **RHOAI MaaS** subscriptions, keys and sealed secret (11), Socratic tutor through MaaS (12, after the notebooks).
+- Chapter 4: the evals webhook is created on `genaiops-gitops` (it was on `backend`, so the evaluation pipeline never started on config pushes).
 - Charts from `main` by default (`LAB_RUNNER_CHARTS_REF` to test a branch).
 
 ## Automation (rhpds/ai501-genaiops-automation)
