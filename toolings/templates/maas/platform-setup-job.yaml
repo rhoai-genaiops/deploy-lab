@@ -6,6 +6,9 @@
 #  - Touch the MaaS gateway so odh-model-controller creates the TLS EnvoyFilter to Authorino once TLS
 #    is on (without it every MaaS call returns 500).
 #  - Label the ai501 namespace so its published models may attach to the MaaS gateway.
+#  - Turn on per-user/per-group telemetry on the MaaS tenant. RHOAI leaves user capture off by default
+#    (GDPR); without logs.captureUser the usage logs carry no user_id and the "My Usage" dashboard
+#    stays empty.
 # The job warns instead of failing on the MaaS-specific waits: MaaS is only needed in chapter 11 and
 # must not break the rest of the lab install.
 apiVersion: v1
@@ -50,6 +53,9 @@ rules:
     verbs: ["get", "list"]
   - apiGroups: ["dscinitialization.opendatahub.io"]
     resources: ["dscinitializations"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["maas.opendatahub.io"]
+    resources: ["maastenantconfigs"]
     verbs: ["get", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -132,6 +138,16 @@ spec:
               if wait_for 600 "DSCInitialization" oc get dsci default-dsci; then
                 oc patch dsci default-dsci --type=merge -p '{"spec":{"monitoring":{"usageLogs":{"size":"1x.demo","storage":{"type":"s3","secretName":"usage-logs-s3","storageClassName":"gp3-csi"}}}}}' \
                   || echo "WARNING: could not enable DSCI usageLogs"
+              fi
+
+              echo "== MaaS telemetry: capture user and group (usage logs and metrics)"
+              # User capture is off by default (GDPR). logs.captureUser puts user_id on the usage logs,
+              # which the "My Usage" dashboard filters on; metrics.captureUser/captureGroup add the user
+              # and group dimensions to the gateway metrics.
+              if wait_for 600 "MaasTenantConfig default-tenant" oc get maastenantconfig default-tenant -n models-as-a-service; then
+                oc patch maastenantconfig default-tenant -n models-as-a-service --type=merge \
+                  -p '{"spec":{"telemetry":{"enabled":true,"logs":{"captureUser":true},"metrics":{"captureUser":true,"captureGroup":true}}}}' \
+                  || echo "WARNING: could not enable MaaS telemetry capture"
               fi
 
               echo "== ai501 namespace may attach routes to the MaaS gateway"
