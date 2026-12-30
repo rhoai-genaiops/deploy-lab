@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!--
+  Source of src/ai501-syllabus-15-ects.pdf. Regenerate with:
+    python3 pdf-sources/render.py
+  (Chromium print to A4; see render.py). Keep the content in sync with src/ai501.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI501 — Advanced Generative AI Systems (15 ECTS)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  body { font-family: "DejaVu Sans", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+  h1 { font-size: 20pt; color: #0b3d2e; margin: 0 0 4px 0; }
+  .subtitle { color: #555; margin: 0 0 18px 0; }
+  h2 { font-size: 13.5pt; color: #0b3d2e; border-bottom: 1.5px solid #2e7d5b; padding-bottom: 3px; margin: 20px 0 8px 0; }
+  ul { margin: 4px 0 8px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  ol { margin: 4px 0 8px 0; padding-left: 22px; }
+  p { margin: 4px 0 8px 0; }
+  .week { margin: 2px 0; }
+  .pillars { font-style: italic; }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>AI501 — Advanced Generative AI Systems (15 ECTS)</h1>
+<p class="subtitle">Redwood Digital University · Advanced course in production‑grade GenAI engineering.</p>
+
+<h2>Program Overview</h2>
+<ul>
+  <li><b>Award:</b> Advanced Course Certificate (stackable toward M.Sc.)</li>
+  <li><b>Course Code:</b> AI501</li>
+  <li><b>Duration:</b> 1 Semester (14 teaching weeks + assessment)</li>
+  <li><b>Total Credits:</b> 15 ECTS (≈ 375–450 total hours)</li>
+  <li><b>Delivery:</b> Lectures (L), Tutorials (T), Hands‑on Labs (P), Studio/Project (S)</li>
+  <li><b>Typical Load:</b> ~8–10 h/week contact; ~18–20 h/week independent</li>
+  <li><b>Prerequisites:</b> Programming (Python), basic ML/AI, Git/Linux shell</li>
+  <li><b>Co‑requisites (recommended):</b> Containers/Kubernetes self‑study</li>
+</ul>
+
+<h2>Pillars</h2>
+<p class="pillars">Prompt Engineering • Production AI Systems • Retrieval‑Augmented Generation • AI Security &amp; Guardrails •
+Observability • Tool‑Calling &amp; Agents (MCP) • Multi‑modal AI • Model Optimization (Quantization/Compression/Fine‑tuning) •
+MaaS &amp; Enterprise Deployment • Semantic Routing</p>
+
+<h2>Graduate Learning Outcomes</h2>
+<p>Graduates will be able to:</p>
+<ol>
+  <li>Design sophisticated GenAI applications with state‑of‑the‑art models and techniques.</li>
+  <li>Engineer prompts and templates with evaluation/versioning for reliable behavior.</li>
+  <li>Build scalable, production‑ready systems with CI/CD, IaC, and GitOps.</li>
+  <li>Implement RAG pipelines (ingestion, indexing, retrieval) with citations &amp; provenance.</li>
+  <li>Secure LLM apps using guardrails, abuse monitoring, threat models, and GenAIBOM.</li>
+  <li>Integrate multi‑modal (text‑image‑audio) models and evaluate cross‑modal performance.</li>
+  <li>Optimize models via quantization, compression, and task‑specific fine‑tuning.</li>
+  <li>Instrument &amp; monitor apps for quality/safety SLIs, SLOs, and incident response.</li>
+  <li>Orchestrate agents with tool‑calling and Model Context Protocol (MCP).</li>
+  <li>Operate MaaS with APIs, routing, quotas, and SLA governance.</li>
+</ol>
+
+<h2 class="page-break">Curriculum Map (By Week)</h2>
+<p>L‑T‑P‑S per week (typical): 2‑1‑3‑1<br>Assessment: Continuous evaluation + Capstone (see below)</p>
+<p class="week"><b>Week 1 — AI Orientation (Module 1):</b> GenAI use‑case taxonomy; risks/benefits; KPIs.</p>
+<p class="week"><b>Week 2 — AI Linguistics I (Module 2):</b> Advanced prompting; templates; eval harness.</p>
+<p class="week"><b>Week 3 — Ready to Scale 101 (Module 3):</b> GitOps; deploying AI applications on OpenShift; prompt/config versioning.</p>
+<p class="week"><b>Week 4 — Ready to Scale 201 (Module 4):</b> Continuous evaluation; promotion gates; canary/shadow.</p>
+<p class="week"><b>Week 5 — RAG Foundations (Module 5):</b> Embeddings; chunking; ingestion pipelines.</p>
+<p class="week"><b>Week 6 — Guardrails (Module 6):</b> Safety taxonomies; filters; jailbreak defense; bias mitigation.</p>
+<p class="week"><b>Week 7 — Observability (Module 7):</b> Tracing, metrics, logs; SLI/SLO; on‑call runbooks.</p>
+<p class="week"><b>Week 8 — Tool‑Calling &amp; Agents (Module 8):</b> Function/tool calling; MCP; planner/critic loops.</p>
+<p class="week"><b>Week 9 — LLM Security (Module 9):</b> Threat models; secrets; RBAC; GenAIBOM; attacks &amp; defenses.</p>
+<p class="week"><b>Week 10 — Small Models (Module 10):</b> Efficient architectures; edge constraints; routing.</p>
+<p class="week"><b>Week 11 — Multi‑modal Models (Module 11):</b> VLMs; ASR/TTS; OCR; evaluation pitfalls.</p>
+<p class="week"><b>Week 12 — MaaS (Module 12):</b> API design; multi‑tenant scaling; quotas; SLAs.</p>
+<p class="week"><b>Week 13 — Quantization &amp; Compression (Module 13):</b> PTQ/QAT; pruning; KV cache tricks.</p>
+<p class="week"><b>Week 14 — Fine‑tuning &amp; Semantic Router (Modules 14–15):</b> SFT/LoRA; domain adaptation; context‑aware routing.</p>
+<p class="week"><b>Assessment Week:</b> Capstone demo &amp; viva; portfolio hand‑in.</p>
+
+<h2>Course Modules (Detail)</h2>
+<ul>
+  <li><b>Foundation (1–3):</b> Orientation; AI linguistics &amp; prompt optimization; Ready to Scale 101 (GitOps, deployment on OpenShift, templates/versioning).</li>
+  <li><b>Production (4–7):</b> Ready to Scale 201; RAG implementation; Guardrails; Observability.</li>
+  <li><b>Advanced (8–11):</b> Tool‑calling &amp; Agents (MCP); LLM Security (GenAIBOM); Small Models; Multi‑modal.</li>
+  <li><b>Optimization (12–15):</b> MaaS; Quantization &amp; Compression; Fine‑tuning; Semantic Router.</li>
+</ul>
+
+<h2>Practical Implementation Areas (Tracks)</h2>
+<ul>
+  <li><b>Production AI Systems:</b> Red Hat OpenShift AI, GitOps, CI/CD.</li>
+  <li><b>Knowledge Grounding:</b> RAG design, vector DBs, doc pipelines.</li>
+  <li><b>AI Safety &amp; Security:</b> Guardrails, red‑teaming, observability.</li>
+  <li><b>Advanced Applications:</b> Agents/tool‑calling, multi‑modal, model optimization.</li>
+</ul>
+
+<h2>Technology Stack &amp; Facilities</h2>
+<ul>
+  <li><b>AI/ML Platforms:</b> Red Hat OpenShift AI, Hugging Face, OpenAI, Anthropic, Azure OpenAI, Vertex AI.</li>
+  <li><b>Dev Tools:</b> Python, PyTorch/TensorFlow, LangChain, LlamaIndex, Docker, Kubernetes, Git, MLflow.</li>
+  <li><b>Infrastructure:</b> GPU clusters; vector DBs (Pinecone, Weaviate); AWS/Azure/GCP.</li>
+  <li><b>Security &amp; Monitoring:</b> Guardrails libs; observability platforms; security scanning; GenAIBOM frameworks.</li>
+</ul>
+
+<h2 class="page-break">Capstone Design Sequence (AI590/AI591 Template)</h2>
+<p><b>Phase 1 — Proposal &amp; Architecture (AI590, within semester):</b> Problem framing, requirements, risk &amp; ethics, architecture, evaluation plan, deployment plan. <b>Gate A:</b> Design review &amp; safety sign‑off.</p>
+<p><b>Phase 2 — Build, Test &amp; Validate (AI591, end‑semester):</b> Implementation, verification/validation, monitoring dashboards, security/GenAIBOM dossier, demo &amp; post‑mortem. <b>Gate B:</b> Public demo &amp; repository handover.</p>
+
+<h2>Capstone Examples</h2>
+<ul>
+  <li>Enterprise RAG System (secure deploy, citations, governance)</li>
+  <li>Multi‑modal AI Assistant (text+image+audio, tool‑calling)</li>
+  <li>AI Security Framework (guardrails, monitoring, GenAIBOM)</li>
+  <li>Optimized Edge Deployment (quantized model + semantic router)</li>
+</ul>
+
+<h2>Assessment &amp; Quality Assurance</h2>
+<ul>
+  <li><b>A1 Prompting &amp; Eval Harness (10%)</b> — prompts, datasets, metrics, baseline report.</li>
+  <li><b>A2 RAG Mini‑System (15%)</b> — ETL→vector DB→retrieval→generation with citations.</li>
+  <li><b>A3 Guardrails &amp; Red‑Team (10%)</b> — policy design, tests, mitigations.</li>
+  <li><b>A4 Observability Pack (10%)</b> — tracing/metrics/logs, dashboards, runbook.</li>
+  <li><b>A5 Optimization Lab (10%)</b> — quantize/prune; benchmark vs. baseline.</li>
+  <li><b>A6 Agent with Tools (10%)</b> — MCP/tool‑calling agent + reliability tests.</li>
+  <li><b>Capstone (30%)</b> — build + demo + viva + dossier.</li>
+  <li><b>Participation (5%)</b> — code reviews, discussions.</li>
+</ul>
+<p><b>Rubrics:</b> Correctness; reliability/safety; documentation; observability evidence; performance/cost; ethics/compliance.<br>
+<b>Integrity:</b> Original work; attribution for models/datasets/code; logs may be audited.<br>
+<b>Accessibility:</b> Captions, alt‑text, contrast; inclusive design.</p>
+
+<h2>Suggested Texts &amp; References</h2>
+<ul>
+  <li>Designing Data‑Intensive Applications (Kleppmann)</li>
+  <li>Vendor docs: OpenAI/Anthropic/Azure OpenAI/Vertex AI; Hugging Face</li>
+  <li>Framework docs: LangChain, LlamaIndex, MLflow</li>
+  <li>Security: OWASP LLM Top 10; supply‑chain security guides</li>
+  <li>Inference optimization guides (CUDA/ONNX/TensorRT, CPU acceleration)</li>
+</ul>
+
+<h2 class="page-break">Accreditation Mapping (Template)</h2>
+<ul>
+  <li><b>Engineering/Systems:</b> ≥ 6 ECTS (production, observability, security)</li>
+  <li><b>Data/AI Methods:</b> ≥ 6 ECTS (prompting, RAG, optimization)</li>
+  <li><b>Design/Project:</b> ≥ 3 ECTS (capstone + labs)</li>
+</ul>
+
+<h2>Customization &amp; Localization Notes</h2>
+<ul>
+  <li>Swap providers/stacks per institution; map security to local policy; enable on‑prem GPU or sovereign cloud; add legal/ethics module for regional compliance.</li>
+</ul>
+
+<h2>Appendix A — Weekly Syllabi Snapshots (Examples)</h2>
+<p><b>Week 5 RAG Clinic:</b> Chunking strategies; hybrid search; evaluation with grounded answers; failure analysis.<br>
+<b>Week 7 Observability Drill:</b> Instrumentation; SLI/SLO design; incident tabletop; on‑call runbook.<br>
+<b>Week 13 Optimization Lab:</b> PTQ vs. QAT; accuracy/latency/cost trade‑offs; rollback plan.</p>
+
+<h2>Appendix B — Example Capstone Briefs</h2>
+<ul>
+  <li><b>Enterprise RAG:</b> Ingestion, indexing, retrieval, guardrails, governance dashboard.</li>
+  <li><b>Security Framework:</b> Threat model, guardrail pack, GenAIBOM, purple‑team report.</li>
+  <li><b>Edge Assistant:</b> Small‑model pipeline, quantization, semantic router, offline fallback.</li>
+</ul>
+
+<h2>Appendix C — Rubrics (Abbreviated)</h2>
+<ul>
+  <li><b>Design Project:</b> Requirements (15), Architecture &amp; trade‑offs (20), Implementation (25), V&amp;V evidence (20), Documentation (10), Security &amp; ethics (10).</li>
+  <li><b>Lab Report:</b> Reproducibility (10), Method (20), Data &amp; analysis (30), Discussion (20), Presentation (10), Safety/compliance (10).</li>
+</ul>
+
+</body>
+</html>
