@@ -647,7 +647,7 @@ Things to look at specifically:
 - [x] Model registry / model catalog (AI Hub) UI and the custom catalog source job  _(checked in the 2026-12-29/30 walkthrough)_
 - [x] Model serving UI: models are now LLMInferenceService (llm-d)  _(checked in the 2026-12-29/30 walkthrough)_
 - [x] Pipelines (DSPA) and the custom workbench image  _(checked in the 2026-12-29/30 walkthrough)_
-- [x] MCP calendar OAuth flow (Keycloak)  _(checked in the 2026-12-29/30 walkthrough)_
+- [ ] MCP calendar OAuth flow (Keycloak)  _(not tested in the 2026-12-29/30 walkthrough: ch8 extra credit "Securing MCP Servers")_
 - [x] Dashboard screenshots in general (3.6 UI changes)  _(checked in the 2026-12-29/30 walkthrough)_
 
 ---
