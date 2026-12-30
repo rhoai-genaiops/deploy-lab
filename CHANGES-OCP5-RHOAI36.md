@@ -81,7 +81,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 | `quay.io/rhoai-genaiops/mcp-weather` | `0.1` | new Python weather MCP server |
 | `ghcr.io/docling-project/docling-serve-cu128` | `v1.41.0` | Docling |
 | `quay.io/ckavili/brewet` | `0.1.2-rhoai36` | Brewet frontend rebuilt for 3.6 |
-| `quay.io/rhoai-genaiops/lab-runner` | `0.0.11` | fast-forward runner for the new chapters (no Llama Stack, RHOAI MaaS, MCP Gateway); 0.0.10 puts the evals webhook on `genaiops-gitops`, 0.0.11 fixes the MLflow URL (`/mlflow` path) |
+| `quay.io/rhoai-genaiops/lab-runner` | `0.0.12` | fast-forward runner for the new chapters (no Llama Stack, RHOAI MaaS, MCP Gateway); 0.0.10 puts the evals webhook on `genaiops-gitops`, 0.0.11 fixes the MLflow URL (`/mlflow` path), 0.0.12 the image permissions (helm cache) |
 
 ## Lab runner (fast-forward)
 
