@@ -109,6 +109,29 @@ deploy-lab specifics are in [MIGRATION-OCP5-RHOAI36.md](MIGRATION-OCP5-RHOAI36.m
   benchmark parameter `tokenizer` with a public copy (`unsloth/Llama-3.2-3B-Instruct`). The row-limit
   parameter is `num_examples`.
 
+## 10. Observability metrics page takes 1-2 minutes to load
+**Observe & monitor > Metrics** shows "Loading" until a 7 MB JavaScript chunk
+(`4959.<hash>.js`) arrives through the dashboard route; on our clusters that took 60-110 seconds.
+Students may think the page is broken. Workaround: tell them to wait.
+
+## 11. Non-admin users see the admin dashboard tabs
+With an empty `rhods-admins` group, regular users still see the admin dashboards in **Observe &
+monitor > Metrics** (Cluster, LLM Traffic, LLM Utilization, LLM Performance, **Usage**). The admin
+**Usage** tab reads the `usage-logs-all` datasource, which non-admins can't query, so it is just empty for them.
+Both MaaS usage dashboards are created by the `maas-controller` and can't be hidden.
+
+## 12. MaaS "My Usage" is empty until user capture is turned on
+RHOAI leaves user capture off by default (GDPR), so the gateway's usage logs carry no `user_id`, and the
+usage tenancy proxy filters every My Usage query on `user_id="<user>"`: the tab stays empty. The admin
+Usage tab's "Active users" and "User" filter are empty for the same reason. Fix (deploy-lab's MaaS setup job
+does it): `MaasTenantConfig default-tenant` `spec.telemetry: {enabled: true, logs: {captureUser: true},
+metrics: {captureUser: true, captureGroup: true}}`. Only new requests carry the user.
+
+## 13. MaaS "My Usage": two panels ignore the subscription filter
+With a subscription selected, **Total tokens** and **Total rate limited** follow the filter, but **Total
+requests** and **Success rate** keep showing every subscription. Not worked around; ch11 only shows the
+"View by: By API key" chart.
+
 ---
 
 ### Behaviour changes (not bugs, but they bit us)

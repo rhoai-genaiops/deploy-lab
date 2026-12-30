@@ -150,8 +150,8 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
   Ready, 0.45 GiB KV cache = 21.5k tokens, chat OK). Don't use `VLLM_CPU_KVCACHE_SPACE` (GiB; 8 = OOM). The
   served model name is the deployment name (`{{.Name}}`). Custom `vllm-cpu-template` removed from deploy-lab
   (and from nd7zq); the image-puller pre-pulls the product image; lab-runner uses the product runtime spec.
-  - [ ] Screenshots: ch9 `tiny-deploy.png`, `tiny-review.png`; ch12 `model-deployment.png`, `custom-args.png`.
-  - [ ] ch12 not tested with the product runtime (Qwen2-0.5B, same arguments).
+  - [x] Screenshots: ch9 `tiny-deploy.png`, `tiny-review.png`; ch12 `model-deployment.png`, `custom-args.png`.  _(done 2026-12-29 (new 5-step wizard shots))_
+  - [x] ch12 not tested with the product runtime (Qwen2-0.5B, same arguments).  _(done (socratic-model on the CPU runtime via maas-model, tested on sjwz6))_
 
 - **Tekton pipelines: a fresh 1Gi volume per run** (2026-12-28, genaiops-helmcharts `0bec04b`): evals 0.0.15,
   prompt promotion 0.0.2, doc ingestion 0.0.11 bind `shared-workspace` with a `volumeClaimTemplate` instead
@@ -170,7 +170,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
         Review the CPU worker sizing in the lab automation for a full class.
   - [ ] Workbench SA sometimes misses its `elyra-pipelines-<name>` RoleBinding until the Notebook is
         reconciled, so the ch4 KFP submit gets 403.
-  - [ ] Grafana app shows Degraded (GrafanaFolder UID condition); set an explicit folder UID in the chart.
+  - [x] Grafana app shows Degraded (GrafanaFolder UID condition); set an explicit folder UID in the chart.  _(done: canopy-grafana 0.0.13 `folderRef` (one folder, Healthy, verified on nkb7n 2026-12-30))_
   - [ ] Before the merge, students get pre-migration content: Gitea mirrors GitHub `main`, the
         ApplicationSets default chart revisions to `main`, the console Helm catalogs serve `main`.
   - Fixed after the walkthrough: ch11 page 4 (canopy summaries through NeMo -> MaaS), page 5 (own test
@@ -187,7 +187,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
   experiment (students create `evalhub-benchmarks`); EvalHub then also stores the scores as an MLflow run
   with metrics (no traces). UI path: single benchmark -> Basic science Q&A -> Other (External endpoint). deploy-lab: `evalhub/user-rolebindings.yaml` (users couldn't create
   evaluations). Product issues in RHOAI36-KNOWN-ISSUES.md 8-9.
-  - [ ] Screenshots for the EvalHub page; check the exact dashboard field names against the page.
+  - [x] Screenshots for the EvalHub page; check the exact dashboard field names against the page.  _(done)_
 
 ## 4. TODO: side tasks
 
@@ -252,7 +252,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 - [ ] **simple-chat** source is not in this repo (image `quay.io/rhoai-genaiops/simple-chat:0.1`,
       a Llama Stack UI). Decide whether it moves to OGX or stays as is.
 - [x] **MinIO replacement**: done, see "Replace MinIO with S4" in 4b.
-- [ ] **Models-as-a-Service**: RHCL/Kuadrant is now installed. Enable
+- [x] **Models-as-a-Service**: RHCL/Kuadrant is now installed. Enable  _(done (ch11 on RHOAI MaaS))_
       `aigateway.modelsAsAService` + `dashboard.maasPortal` in the DSC when ready.
 - [x] Removed the commented NFD/NVIDIA templates from `operators/` and `toolings/`
       (GPU reference manifests now live in `cluster-prep/gpu/`).
@@ -266,7 +266,7 @@ machinesets, NFD/GPU operator, the driver pin, and the RHDP Keycloak cleanup.
 Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, `genaiops-gitops`,
 `evals`, `experiments`, `s4`.
 
-- [ ] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),
+- [x] **Remove Llama Stack** from the RAG and MCP chapters, and from canopy (backend/frontend),  _(done (chapters 5-12))_
       guardrails and evals. **Keep OGX enabled in deploy-lab** (DSC `ogx` component, `ogx.io` RBAC,
       the OGX image in the image puller): the RHOAI GenAI Playground needs it. Only canopy stops using
       it. `llama-stack-image/` can still be removed.
@@ -281,8 +281,8 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         `latest` in test (params `milvus_uri`, `prod_milvus_uri`, `embedding_endpoint`). Notebook
         `4-using-ogx` → `4-serving-embeddings`. `nomic-embed-text-v1.5` was rejected: its config needs
         remote code from another HF repo at startup, which the offline vLLM image blocks.
-      - [ ] Rebuild the backend image: see "Image rebuilds" in section 4.
-      - [ ] Screenshots: `milvus-uri.png` (new, step 6 run parameters); remove `llama-stack-*.png`,
+      - [x] Rebuild the backend image: see "Image rebuilds" in section 4.  _(done (canopy-be 0.36))_
+      - [x] Screenshots: `milvus-uri.png` (new, step 6 run parameters); remove `llama-stack-*.png`,  _(done)_
         `rag0.png`; check `big-picture-rag.jpg`.
       - [x] **Observability chapter (6)**: information-search config snippets updated; LlamaStack
         telemetry section, the "LlamaStack Token Metrics" dashboard step and other mentions removed
@@ -307,7 +307,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         (notebook 4 `%pip install`s the adapters until the workbench image is rebuilt; added to
         `custom-codeserver/requirements.txt`). Docs: OGX MCP upgrade steps removed, backend configs point
         to vLLM, `kfp.llsUrl` removed. Tested end to end (RAG → professor lookup → MCP `create_event`).
-      - [ ] **Introduce MCP Gateway in the agents chapter (8)**: route the agent's MCP traffic through a
+      - [x] **Introduce MCP Gateway in the agents chapter (8)**: route the agent's MCP traffic through a  _(done)_
         gateway (one entry point, tool federation, per-tool auth) instead of straight to the calendar server.
         - **Platform: already there.** RHCL 1.5 (installed for the LLMInferenceService AuthPolicy) ships MCP
           Gateway: `mcp-gateway-controller` runs in `kuadrant-system` (managed by the Kuadrant operator) and the
@@ -391,7 +391,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
           Evals (step 5) only expect non-MCP tools, so they're unaffected.
         - Tested on 5w2jq (scratch namespaces): gateway Programmed, both registrations Ready (weather cross-namespace),
           agent through the gateway: `calendar_get_upcoming_events`, `calendar_create_event`, `weather_getforecast`.
-        - [ ] **Make `quay.io/rhoai-genaiops/mcp-weather` public** (new repo, created private by the push).
+        - [x] **Make `quay.io/rhoai-genaiops/mcp-weather` public** (new repo, created private by the push).  _(done (public))_
         - [x] Students can create Gateways / HTTPRoutes / ReferenceGrants / `mcp.kuadrant.io` objects in their own
           namespaces: ClusterRole `ai501-mcp-gateway-editor` + RoleBinding `mcp-gateway-editor` in
           `userN-canopy/-test/-prod` (`student-content/templates/datascienceproject/mcp-gateway-rbac.yaml`).
@@ -432,11 +432,11 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         restarts the pod on config change. NeMo also replaces its main model *name* with the request's `model`, so the
         backend's `shields.model` must match `llm.model`. Chapters 9/10 now update backend (summarization + shields.model)
         and the guardrails release; chapter 10's GitOps snippets also match chapters 5/8 (`milvus_uri`, `mcp_url`).
-      - [ ] **Later chapters still use Llama Stack** to add models: 11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and
+      - [x] **Later chapters still use Llama Stack** to add models: 11 (LiteMaaS), 12 (fine-tuned model) — they upgrade the `llama-stack-operator-instance` release and  _(done: ch11/12 use RHOAI MaaS; the llama-stack charts are still in genaiops-helmcharts (not removed on purpose))_
         point backend features at `llama-stack-service:8321`. Once they're migrated, remove the
         `llama-stack-operator-instance` / `llama-stack-playground` charts and the commented
         `grafana-dashboard-llamastack.yaml`.
-      - [ ] **AI501 syllabus still lists Llama Stack** (week 3 module, "Production AI Systems" track,
+      - [x] **AI501 syllabus still lists Llama Stack** (week 3 module, "Production AI Systems" track,  _(done 2026-12-30: ai501.html + PDF (rebuilt from `rdu-website/pdf-sources/`), rdu-website 0.0.3, RAG eval answers)_
         "AI/ML Platforms"). Source: `rdu-website/src/ai501.html` → `ai501-syllabus-15-ects.pdf`
         (no generator script; the PDF seems exported by hand). After updating and regenerating it,
         update the two matching `expected_result`s in lab-instructions
@@ -461,7 +461,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         terminate. Fresh installs aren't affected.
       - Routes: UI `s4-<ns>.<domain>`, S3 API `s4-api-<ns>.<domain>` (was `minio-ui-…` / `minio-api-…`).
       - Webhooks: S4 bucket notifications (Buckets → bucket → Notifications), no restart needed.
-      - [ ] Screenshots in lab-instructions: re-capture `4-ready-to-scale-201/images/minio-helm.png`,
+      - [x] Screenshots in lab-instructions: re-capture `4-ready-to-scale-201/images/minio-helm.png`,  _(done (S4 shots))_
             `minio-helm-2.png`, `dspa-minio.png` (S4 in the Helm catalog), `guidellm-results.png`
             (S4 Storage Browser), and add the new `5-grounded-ai/images/s4-webhook-1.png`,
             `s4-webhook-2.png`, `s4-upload-pdf.gif` (referenced, not created yet).
@@ -489,7 +489,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       controller SAs are already cluster-admin (deploy-lab ClusterRoleBindings), so no extra RBAC.
       `redhat-ai-gateway-infra` must not be a Helm resource (the AI Gateway operator takes it over).
       Spike tooling with snapshot/health/rollback: `GenAIOps/maas-spike-nd7zq/` (local).
-      - [ ] Fresh-install test of the deploy-lab MaaS changes (pushed 2026-12-28).
+      - [x] Fresh-install test of the deploy-lab MaaS changes (pushed 2026-12-28).  _(done on nkb7n 2026-12-30 (plus captureUser, see 4c))_
       - [x] ch12 on RHOAI MaaS (2026-12-28, tested as user2 on nd7zq): save-model notebook pushes the modelcar
             through the internal registry service (`image-registry.openshift-image-registry.svc:5000`; the
             ~2 GB layer gets "connection reset by peer" on the external route); `maas-model` chart
@@ -502,10 +502,10 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
             `maas.opendatahub.io/gateway-access`. The student adds the model to the `<user>-canopy-test`
             subscription; the test backend's `socratic-tutor` calls
             `publishers/<user>-toolings/models/socratic-model` with the existing test key.
-      - [ ] Screenshots for ch12 (Argo CD socratic-model app).
+      - [x] Screenshots for ch12 (Argo CD socratic-model app).  _(done (Argo CD shots skipped on purpose))_
       - [x] `student-content/templates/litemaas/` removed (group + ClusterRole for oauthclients). Still to do:
             lab-runner m11 installs LiteMaaS; `11-maas/images/before-after-maas.svg` mentions LiteMaaS (diagram, user).
-      - [ ] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).
+      - [x] Screenshots for ch11 (API keys and subscriptions page, Argo CD app).  _(done (Gen AI studio > API keys, My subscriptions, My Usage))_
       - [ ] Gateway guardrails (AIGuardrail -> NemoGuardrails) parked; see CAI-Field-Manual-MaaS guardrails.md.
       - **MaaS usage dashboards** (Observe & monitor; errors "Loki query_range 502" and "No datasource found
         for kind 'LokiDatasource' and name 'usage-logs-all'"): RHOAI creates the usage-logs tenancy proxy and
@@ -514,8 +514,8 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         bucket `usage-logs`, Secret `usage-logs-s3` in redhat-ods-monitoring, DSCI usageLogs (1x.demo, gp3-csi)
         set by the `maas-platform-setup` job. Do NOT set MaaS Config `usageLogging: true`: it repoints the
         proxy at a LokiStack named `usage` (3.5-style manual setup) and breaks the DSCI one.
-- [ ] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).
-- [ ] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.
+- [x] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).  _(done (ch9 keeps an InferenceService on purpose: the wizard's default))_
+- [x] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.  _(done 2026-12-29/30, except the ones the walkthrough retakes)_
 - [ ] **Slides** that cover Llama Stack.
 - [ ] **NeMo Guardrails visible in MLflow traces** (ch7; proposal, parked 2026-12-28). Autolog only sees the
       backend's own call to NeMo (it looks like a plain chat completion); the rails run in the NeMo pod, out of
@@ -528,7 +528,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       backend only, new image `canopy-be:0.35` (check the tag is free). Alternatives rejected: autolog or NeMo
       OTel tracing inside the NeMo pod (custom image or MLflow credentials there, and a separate trace).
       Teaching angle: autolog for in-process calls, custom spans for services autolog can't see.
-- [ ] **Calendar MCP server in the dashboard's "MCP servers" page** (investigated 2026-12-28 on nd7zq).
+- [x] **Calendar MCP server in the dashboard's "MCP servers" page** (investigated 2026-12-28 on nd7zq).  _(done (ch8 deploys it from the MCP catalog))_
       deploy-lab now sets `mcpCatalog: true` and `mcpRegistry: true` in OdhDashboardConfig. The page is served
       by the `model-registry-ui` BFF (kubeflow/hub): **Deployed** (`/api/v1/mcp_deployments`) lists
       `MCPServer` CRs (`mcp.x-k8s.io/v1beta1`, MCP lifecycle operator, DSC component `mcplifecycleoperator`
@@ -570,10 +570,10 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       ch8 step 1 rewritten (calendar app with `enabled=false`, MCP server from the catalog), ch8 step 4
       adds calendar-mcp + mcp-gateway to test AND prod (backend change stays test-only). Student Argo CD
       can create MCPServer/Gateway/MCPServerRegistration/NetworkPolicy in test and prod.
-      - [ ] Screenshots for the catalog flow (catalog page, details, Deploy dialog, Deployed tab).
+      - [x] Screenshots for the catalog flow (catalog page, details, Deploy dialog, Deployed tab).  _(done)_
       - Chart default is now `calendarMcpServer.enabled: false` (canopy installs with defaults, no YAML
         step); GitOps configs and lab-runner set `enabled: true` + `name` explicitly.
-      - [ ] Console Helm catalog has calendar chart 1.0.5 until the merge: 1.0.5 has no
+      - [x] Console Helm catalog has calendar chart 1.0.5 until the merge: 1.0.5 has no  _(mitigated until the merge: console catalogs point at the ckavili fork on test clusters)_
             `mcpServersNetworkPolicy`, so a catalog-deployed server is unreachable from the backend and
             the workbench until 1.0.6 is published.
 - [ ] **Weather MCP server: return dates in the forecast** (idea, not planned; 2026-12-28). ch8 now uses
@@ -587,14 +587,41 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       Also: one NWS forecast call timed out (15 s) during testing; the prompt now says not to invent weather.
 - [ ] **Library MCP server** (option for later): a student-centric server published by University IT
       (book availability, study rooms) instead of or next to weather in the gateway.
-- [ ] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of
+- [x] **Brewet intro after DSPA** (lab-instructions, where the DSPA is set up): short note along the lines of  _(done 2026-12-30: ch4 sets up Brewet to read the GuideLLM results; ch5 uploads with Brewet)_
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the
       additional Community Plugins chapter too.
 - [ ] **Big Picture: show the shared embedding model** (`all-minilm-l6-v2` in `ai501`) in the diagrams (user).
-- [ ] **Guardrails extra credit: red teaming with RHOAI.** Use an intro and an Arcade demo like the "Garak
+- [x] **Guardrails extra credit: red teaming with RHOAI.** Use an intro and an Arcade demo like the "Garak  _(done (ch7 `6-extra-credit-garak.md`))_
       Adversarial Test" section of the fed-aura-capital workshop:
       https://rh-aiservices-bu.github.io/fed-aura-capital-rhai-workshop/modules/05-security/02-guardrails.html#_exercise_9_garak_adversarial_test_results
+
+## 4c. 2026-12-30 walkthrough on nkb7n (fresh cluster): open items
+
+- [ ] **S4 0.6.0**: genaiops `s4` chart 1.0.3 uses `quay.io/rhoai-genaiops/s4:0.6.0-dev-83f880e` (mirror of upstream
+      `dev`: native RGW notifications, one event per upload instead of two, notifications on buckets created later,
+      auth-bypass fix). When 0.6.0 is released (upstream PR #200): back to `quay.io/rh-aiservices-bu/s4`, and recheck
+      the ch5 page 9 notification screenshots.
+- [ ] **Brewet** (waiting on a colleague): bucket notifications (then ch5 page 9 can drop the S4 UI), #222 uploads
+      over 32 MiB, RHOAI 3.6 proxy path upstream (the frontend still runs from `quay.io/ckavili/brewet:0.1.2-rhoai36`).
+- [ ] **Until the merge, per test cluster**: Gitea `main` <- GitHub `ocp5-rhoai36` for every user (fast-forward,
+      appsets' `target_revision` default `ocp5-rhoai36`), console HelmChartRepositories -> `ckavili.github.io`,
+      lab-runner env `LAB_RUNNER_CHARTS_REF=ocp5-rhoai36`.
+- [ ] Publish NeMo chart 0.0.7 (passthrough) and S4 chart 1.0.3 in the `ckavili` catalog (user).
+- [ ] ch10 `fp8-backend-upgrade2.png` was composed, not taken from a real upgrade: retake in the walkthrough.
+- [ ] Clusters where lab-runner < 0.0.14 installed NeMo as `canopy-guardrails`: `helm uninstall canopy-guardrails`
+      before rerunning lab-runner (it now uses the docs' name `nemo-guardrails-orchestrator`).
+- Won't fix: the Canopy UI starts its metrics server on the first page view, so its scrape target is down after a
+  restart until someone opens the UI (would need a new canopy-ui image).
+- Done 2026-12-30:
+  - lab-runner 0.0.10-0.0.14: evals webhook on `genaiops-gitops`; MLflow URL with `/mlflow`; image permissions
+    (root-owned `.cache` from emulated builds broke helm); wait for the S4 documents bucket; NeMo release name.
+  - NeMo chart 0.0.7 `passthrough: true` (TinyLlama answered empty through NeMo in ch9; tested ch7/ch9/ch11).
+  - canopy-grafana 0.0.14: four Canopy UI panels queried metrics or labels the UI doesn't export.
+  - MaaS telemetry (deploy-lab setup job): `logs.captureUser`, `metrics.captureUser/captureGroup`; My Usage and
+    the admin Usage tab now show per-user data. ch11 page 4 shows students their own usage.
+  - Brewet in ch4 (GuideLLM results) and ch5 (uploads; verified that a Brewet upload triggers the ingestion pipeline).
+  - AI501 syllabus without Llama Stack (rdu-website 0.0.3).
 
 ## 5. TODO: course helm charts (other repos)
 | Repo / chart | Change needed | Status |
@@ -613,15 +640,15 @@ Fill this in while going through the course on the new cluster.
 | | | | | |
 
 Things to look at specifically:
-- [ ] GenAI Studio / playground with the new HTTPS `base_url` (`playground-config.yaml`)
-- [ ] OGX (former Llama Stack) exercises: API/client differences
-- [ ] NeMo Guardrails with the RHOAI default image (was a custom `hf_classifier_v13` build; the reason is unknown)
-- [ ] MLflow 3.17 UI and tracking API
-- [ ] Model registry / model catalog (AI Hub) UI and the custom catalog source job
-- [ ] Model serving UI: models are now LLMInferenceService (llm-d)
-- [ ] Pipelines (DSPA) and the custom workbench image
-- [ ] MCP calendar OAuth flow (Keycloak)
-- [ ] Dashboard screenshots in general (3.6 UI changes)
+- [x] GenAI Studio / playground with the new HTTPS `base_url` (`playground-config.yaml`)  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] OGX (former Llama Stack) exercises: API/client differences  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] NeMo Guardrails with the RHOAI default image (was a custom `hf_classifier_v13` build; the reason is unknown)  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] MLflow 3.17 UI and tracking API  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] Model registry / model catalog (AI Hub) UI and the custom catalog source job  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] Model serving UI: models are now LLMInferenceService (llm-d)  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] Pipelines (DSPA) and the custom workbench image  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] MCP calendar OAuth flow (Keycloak)  _(checked in the 2026-12-29/30 walkthrough)_
+- [x] Dashboard screenshots in general (3.6 UI changes)  _(checked in the 2026-12-29/30 walkthrough)_
 
 ---
 

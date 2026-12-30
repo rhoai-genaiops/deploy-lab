@@ -24,6 +24,7 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - **Red Hat Connectivity Link** installed (needed by LLMInferenceService; also provides MCP Gateway).
 - MCP Gateway support: new Python weather MCP server (Streamable HTTP + SSE), `ReferenceGrant` so student gateways can reach it, students may create gateways in their own namespaces.
 - Community plugins: **Brewet** registered in the 3.6 dashboard.
+- MaaS usage dashboards: user and group capture turned on (`MaasTenantConfig` telemetry), so **My Usage** and the admin **Usage** tab show per-user data.
 - Keycloak (RHBK 26.6): the MCP calendar realm adds `mcp-client` to the token audience, required for token introspection (fixes the secured MCP server notebook in chapter 8).
 - CPU models (chapter 9 TinyLlama, chapter 12 socratic model) use the **vLLM CPU runtime that ships with OpenShift AI**; the custom CPU runtime is gone.
 - **Models-as-a-Service from OpenShift AI** replaces LiteMaaS (chapter 11): the platform publishes Llama 3.2 and Llama 3.2 FP8 through the MaaS gateway; participants request their own subscription through GitOps, create API keys, hit a token budget, and connect Canopy (backend `canopy-be:0.36` takes the key from a Secret).
@@ -59,6 +60,14 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
   - New extra credit page: **Frameworks vs Harnesses** (framing; activity coming).
 - **Chapter 9, On-prem:** Canopy calls TinyLlama directly (`http://tinyllama-predictor:8080/v1`) instead of through Llama Stack; the guardrails are pointed at TinyLlama too (their LLM judge stays on Llama 3.2).
 - **Chapter 10, Model optimization:** Canopy calls the FP8 model directly (`llama-32-fp8` LLMInferenceService, HTTPS); test/prod configs updated through GitOps, including the guardrails' model; snippets match chapters 5 and 8.
+- **Chapter 4:** students set up the **Brewet** community plugin while the eval pipeline runs and read the GuideLLM reports there.
+- **Chapter 5:** syllabi are uploaded with Brewet; the S4 bucket notification steps match the new S4 UI.
+- **Chapter 7:** new extra credit **Red-Teaming with Garak** (EvalHub's Garak scans + interactive demo).
+- **Chapter 9:** the new 5-step model deployment wizard.
+- **Chapter 11:** RHOAI MaaS pages (Gen AI studio > API keys, subscriptions, 90-day key expiry), **See your own usage** (My Usage tab) and a new extra credit **MaaS Under the Hood** (follow one request, "who said no?").
+- **Screenshots** refreshed in chapters 2-12; every extra credit marked 🤓.
+- New closing section **Field Trips**: Community Plugins, AI Quickstarts, Field Manuals, Sardeenz.
+- **Campus Setup** follows the OpenShift 5 / RHOAI 3.6 install; the AI501 syllabus (RDU website) no longer lists Llama Stack.
 
 ## Pipelines and charts (genaiops-helmcharts)
 
@@ -69,6 +78,10 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - S4 chart: changing the bucket list now syncs and creates buckets without a manual hard refresh.
 - Milvus chart: README and logo.
 - NeMo chart 0.0.5 (model NeMo calls is now a value: `llm`, `judge`), Grafana 0.0.12, S4 1.0.1, Milvus 1.0.1, calendar MCP chart 1.0.6 (`mcp` repo; the MCP server is now an `MCPServer` resource and shows in the dashboard's MCP servers page).
+- NeMo chart **0.0.7**: `passthrough: true` (the app's own messages go to the model; TinyLlama answered empty through NeMo's own prompt).
+- Grafana **0.0.14**: dashboards use `folderRef` (no duplicate folder, app Healthy); Canopy UI panels query the metrics the UI exports.
+- S4 **1.0.3**: S4 0.6.0 candidate with native bucket notifications (one pipeline run per upload instead of two).
+- Eval pipeline 0.0.16: `llmEndpoint` points at the Llama 3.2 LLMInferenceService.
 
 ## Images
 
@@ -81,6 +94,8 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 | `quay.io/rhoai-genaiops/mcp-weather` | `0.1` | new Python weather MCP server |
 | `ghcr.io/docling-project/docling-serve-cu128` | `v1.41.0` | Docling |
 | `quay.io/ckavili/brewet` | `0.1.2-rhoai36` | Brewet frontend rebuilt for 3.6 |
+| `quay.io/rhoai-genaiops/s4` | `0.6.0-dev-83f880e` | mirror of upstream S4 `dev` (0.6.0 candidate) until 0.6.0 is released |
+| `quay.io/rhoai-genaiops/rdu-website` | `0.0.3` | AI501 syllabus without Llama Stack |
 | `quay.io/rhoai-genaiops/lab-runner` | `0.0.14` | fast-forward runner for the new chapters (no Llama Stack, RHOAI MaaS, MCP Gateway); 0.0.10 puts the evals webhook on `genaiops-gitops`, 0.0.11 fixes the MLflow URL (`/mlflow` path), 0.0.12 the image permissions (helm cache), 0.0.13 waits for the S4 documents bucket, 0.0.14 names the NeMo release like the docs |
 
 ## Lab runner (fast-forward)
@@ -96,9 +111,11 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 ## Still to come / known gaps
 
-- Chapters 11–12 still use Llama Stack (adding models).
-- Big-picture diagrams and some screenshots to refresh.
+- Big-picture diagrams to redraw (including the shared embedding model); slides that still cover Llama Stack.
+- S4: the course runs a mirror of the S4 0.6.0 candidate (`quay.io/rhoai-genaiops/s4:0.6.0-dev-83f880e`) for native bucket
+  notifications; back to the upstream image when 0.6.0 is released.
+- Brewet: the bucket notification in chapter 5 still uses the S4 UI until Brewet supports notifications; the
+  frontend image is rebuilt for the 3.6 proxy path until upstream supports it.
 - Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
-- MCP Gateway per-tool security (chapter 8 step 6), Models-as-a-Service, harness activity.
-- NeMo Guardrails rails as spans in MLflow traces; Brewet intro after DSPA; red-teaming extra credit (Garak).
+- MCP Gateway per-tool security (chapter 8 step 6).
 - Rollout: deploy-lab release → automation release → agnosticv bump → merge to `main`.
