@@ -608,7 +608,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       appsets' `target_revision` default `ocp5-rhoai36`), console HelmChartRepositories -> `ckavili.github.io`,
       lab-runner env `LAB_RUNNER_CHARTS_REF=ocp5-rhoai36`.
 - [ ] Publish NeMo chart 0.0.7 (passthrough) and S4 chart 1.0.3 in the `ckavili` catalog (user).
-- [ ] ch10 `fp8-backend-upgrade2.png` was composed, not taken from a real upgrade: retake in the walkthrough.
+- [x] ch10 `fp8-backend-upgrade2.png`: matches the real 3.6 upgrade page (checked 2026-12-31 on bt8gf), no retake needed.
 - [ ] Clusters where lab-runner < 0.0.14 installed NeMo as `canopy-guardrails`: `helm uninstall canopy-guardrails`
       before rerunning lab-runner (it now uses the docs' name `nemo-guardrails-orchestrator`).
 - Won't fix: the Canopy UI starts its metrics server on the first page view, so its scrape target is down after a
@@ -622,6 +622,26 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
     the admin Usage tab now show per-user data. ch11 page 4 shows students their own usage.
   - Brewet in ch4 (GuideLLM results) and ch5 (uploads; verified that a Brewet upload triggers the ingestion pipeline).
   - AI501 syllabus without Llama Stack (rdu-website 0.0.3).
+
+## 4d. 2026-12-31 student walkthrough on bt8gf (fresh cluster, ch1-ch12 incl. extra credits, no lab-runner)
+
+user1 followed the instructions literally (browser for UI steps, workbench terminal, notebooks headless). Garak skipped.
+Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
+
+- [ ] **Student Assistant with Llama 3.2 3B** (ch8 p4): `I need help understanding quantum chromodynamics.` stopped
+      after `search_knowledge_base` with "Let me try searching again." in 7 of 7 tries (with or without a stronger
+      prompt line); the more explicit question reaches `find_professors_by_expertise` but may book on a wrong date
+      (2024) or claim a booking it didn't make. The date in the prompt is correct ("Today is Thursday 2026-12-31").
+      Docs now warn and suggest the explicit question. Options: bigger model for the agent, or a simpler workflow.
+- [ ] **canopy-backend chart has no readinessProbe**: after a config change the new pod gets traffic before uvicorn
+      listens; an eval run that hits it fails with a connect error (seen once when several eval runs queued up).
+- [ ] **Release dependencies** (links/charts that only work after merging to `main` and publishing upstream):
+      token-visualizer 1.0.4 (ch3 Argo CD form uses `rhoai-genaiops.github.io`, which still has 1.0.3), ch6 link to
+      `deploy-lab/.../cloud-model/llminferenceservice.yaml`, ch11 `charts/maas-subscription`, ch12 `charts/maas-model`.
+- [ ] Students can't delete MLflow datasets (PERMISSION_DENIED); not needed by the course, noted only.
+- Checked and fine: S4 1.0.3 (one event per upload, Test Endpoint sends one extra run as the docs say), NeMo 0.0.7,
+  Grafana 0.0.15 (all panels have data), EvalHub (70%), GEPA notebook, Spikee (43.75% -> 6.25%), MCP catalog deploy,
+  MCP Gateway, TinyLlama wizard, FP8, MaaS keys/429/My Usage/sealed secret, Socratic model through MaaS.
 
 ## 5. TODO: course helm charts (other repos)
 | Repo / chart | Change needed | Status |
@@ -647,7 +667,7 @@ Things to look at specifically:
 - [x] Model registry / model catalog (AI Hub) UI and the custom catalog source job  _(checked in the 2026-12-29/30 walkthrough)_
 - [x] Model serving UI: models are now LLMInferenceService (llm-d)  _(checked in the 2026-12-29/30 walkthrough)_
 - [x] Pipelines (DSPA) and the custom workbench image  _(checked in the 2026-12-29/30 walkthrough)_
-- [ ] MCP calendar OAuth flow (Keycloak)  _(not tested in the 2026-12-29/30 walkthrough: ch8 extra credit "Securing MCP Servers")_
+- [x] MCP calendar OAuth flow (Keycloak)  _(tested 2026-12-31 on bt8gf: 401 without token, token from Keycloak, 9 tools, event created)_
 - [x] Dashboard screenshots in general (3.6 UI changes)  _(checked in the 2026-12-29/30 walkthrough)_
 
 ---

@@ -132,6 +132,15 @@ With a subscription selected, **Total tokens** and **Total rate limited** follow
 requests** and **Success rate** keep showing every subscription. Not worked around; ch11 only shows the
 "View by: By API key" chart.
 
+## 14. MLflow: participants can't delete evaluation datasets
+`delete_dataset` (and the UI delete) returns `PERMISSION_DENIED` for a project admin with
+`MLFLOW_TRACKING_AUTH=kubernetes-namespaced`; reading and creating work. The course never deletes datasets.
+
+## 15. Agent traces UI: export after "Create dataset" (to confirm)
+Seen in the automated walkthrough (not confirmed by hand): after **Add to dataset** → **Create dataset**, the
+new dataset existed but the trace wasn't exported, and reopening **Add to dataset** to tick it and **Export**
+worked. Clicking **Create** a second time made a second dataset with the same name. Worth a manual check.
+
 ---
 
 ### Behaviour changes (not bugs, but they bit us)

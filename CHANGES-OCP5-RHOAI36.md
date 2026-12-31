@@ -109,6 +109,13 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - `ocp4_workload_ai501_deploy_lab_ref` to pick the deploy-lab branch; Helm 4; longer waits; operator freeze;
   NVIDIA driver and DCGM pins; OpenTelemetry restart.
 
+## Fresh-cluster walkthrough (2026-12-31)
+
+- A student run through all chapters (1-12, extra credits included, Garak skipped) on a fresh cluster works end to
+  end. Small instruction fixes: token visualizer now prefilled, Form view sections, eval dataset per project,
+  workbench resource wording, MaaS under-the-hood output.
+- Known limit: the 3B model often doesn't finish the Student Assistant's multi-step flows (the docs say so).
+
 ## Still to come / known gaps
 
 - Big-picture diagrams to redraw (including the shared embedding model); slides that still cover Llama Stack.
@@ -118,4 +125,5 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
   frontend image is rebuilt for the 3.6 proxy path until upstream supports it.
 - Console Helm catalog shows the new charts only after `ocp5-rhoai36` is merged to `main`.
 - MCP Gateway per-tool security (chapter 8 step 6).
+- Student Assistant (chapter 8) is unreliable with Llama 3.2 3B: it often stops after the first tool call.
 - Rollout: deploy-lab release → automation release → agnosticv bump → merge to `main`.
