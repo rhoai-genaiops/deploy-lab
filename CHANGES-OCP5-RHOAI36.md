@@ -83,6 +83,11 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 - S4 **1.0.3**: S4 0.6.0 candidate with native bucket notifications (one pipeline run per upload instead of two).
 - Eval pipeline 0.0.16: `llmEndpoint` points at the Llama 3.2 LLMInferenceService.
 
+- **Promotion PR to prod** (canopy-evals-pipeline 0.0.21, doc-ingestion 0.0.12, based on PR #46 by David):
+  when new documents pass the evals in test, the pipeline raises a PR in the student's `genaiops-gitops` that
+  points prod at the new collection. Only document ingestions raise a PR; prompt, eval-test and config changes
+  don't. The student reviews the eval results and merges (ch5 page 9).
+
 ## Images
 
 | Image | Tag | What |

@@ -639,6 +639,11 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       token-visualizer 1.0.4 (ch3 Argo CD form uses `rhoai-genaiops.github.io`, which still has 1.0.3), ch6 link to
       `deploy-lab/.../cloud-model/llminferenceservice.yaml`, ch11 `charts/maas-subscription`, ch12 `charts/maas-model`.
 - [ ] Students can't delete MLflow datasets (PERMISSION_DENIED); not needed by the course, noted only.
+- [x] **Promotion PR to prod** restored (helmcharts `4ac1d29`/`9d3869f` cherry-picked from PR #46 with David as
+      author, then `49998c9`..`f2dc0f4`): student's own Gitea credentials, link to the eval runs, one PR per
+      ingested collection (no auto-close, by choice). Tested on bt8gf: upload -> ingestion -> `vector_db_id=` commit
+      -> evals -> PR -> merge -> prod answers from the new collection. Docs ch4/ch5 + two screenshots (`9932cc3`).
+- [ ] Close or comment on helmcharts PR #46 once `ocp5-rhoai36` is merged (its commits are in the branch).
 - Checked and fine: S4 1.0.3 (one event per upload, Test Endpoint sends one extra run as the docs say), NeMo 0.0.7,
   Grafana 0.0.15 (all panels have data), EvalHub (70%), GEPA notebook, Spikee (43.75% -> 6.25%), MCP catalog deploy,
   MCP Gateway, TinyLlama wizard, FP8, MaaS keys/429/My Usage/sealed secret, Socratic model through MaaS.
