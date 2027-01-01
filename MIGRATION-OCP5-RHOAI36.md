@@ -633,7 +633,7 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       prompt line); the more explicit question reaches `find_professors_by_expertise` but may book on a wrong date
       (2024) or claim a booking it didn't make. The date in the prompt is correct ("Today is Thursday 2026-12-31").
       Docs now warn and suggest the explicit question. Options: bigger model for the agent, or a simpler workflow.
-- [x] **canopy-backend chart has no readinessProbe**  _(done: backend chart 0.1.6, readinessProbe + preStop 10s + grace 45s; tested on jzcv8 with a restart mid-run)_: after a config change the new pod gets traffic before uvicorn
+- [x] **canopy-backend chart has no readinessProbe**  _(done: backend chart 0.1.7 + canopy-be 0.37, readinessProbe on the new `/health` endpoint, preStop 10s, grace 45s, no liveness probe on purpose; tested on jzcv8 with a restart mid-run)_: after a config change the new pod gets traffic before uvicorn
       listens; an eval run that hits it fails with a connect error (seen once when several eval runs queued up).
 - [ ] **Release dependencies** (links/charts that only work after merging to `main` and publishing upstream):
       token-visualizer 1.0.4 (ch3 Argo CD form uses `rhoai-genaiops.github.io`, which still has 1.0.3), ch6 link to
@@ -646,7 +646,7 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       `when: VECTOR_DB_ID notin [""]`. Student's own Gitea credentials, link to the eval runs, one PR per collection
       (no auto-close, by choice). lab-runner 0.0.15 (`e625a3f`). Tested on bt8gf: flag off/on, upload -> PR #5,
       push to `evals` -> both promotion tasks skipped. Docs `33f47f5`.
-- [ ] Publish backend chart **0.1.6** in the `ckavili` catalog (user; ch3 console install uses the catalog, test/prod use the chart from Git).
+- [ ] Publish backend chart **0.1.7** in the `ckavili` catalog (user; ch3 console install uses the catalog, test/prod use the chart from Git).
 - [ ] Helmcharts PR #46: Cansu talks to David (its commits are in `ocp5-rhoai36`).
 - [x] **Eval pipeline runs took 7-15 min** (2027-01-01): not the model or the embeddings, but now and then the 3B LLM
       judge generating thousands of tokens until the 600 s client timeout. evals `dd18a26`: MLflow
@@ -663,7 +663,7 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       `openai:/gpt-4.1-mini` (tool extraction from traces) -> evals `2db206a` sets
       `MLFLOW_GENAI_JUDGE_DEFAULT_MODEL=openai:/llama32`, verified. lab-runner writes prod's collection itself
       ("📌 Prod reads collection"), so its own ingestion has nothing left to promote.
-- [x] **canopy-backend restarts during an eval run** (readinessProbe item above)  _(fixed by backend chart 0.1.6: 11/11 calls 200, no failed scores)_: besides "Connection refused", the
+- [x] **canopy-backend restarts during an eval run** (readinessProbe item above)  _(fixed by backend chart 0.1.6/0.1.7: 11/11 calls 200, no failed scores)_: besides "Connection refused", the
       old pod is killed before its async MLflow traces are sent, so RAG/tool-call scores fail with "trace not
       found". Needs a readinessProbe and a graceful shutdown that flushes traces. Seen on jzcv8 whenever a config
       commit (ingestion, lab-runner) landed during a run.
