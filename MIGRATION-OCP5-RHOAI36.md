@@ -654,10 +654,9 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       judges go through MLflow's gateway client, not LiteLLM). 5 concurrent runs on bt8gf: worst KFP task 876 s ->
       604 s, no stall beyond 60 s; RAG results show partial failures instead of coming back empty. Each run still
       spends ~80 s on `pip install` (MLflow built from git) and ~90 s of KFP overhead.
-- [ ] **lab-runner isn't safe for concurrent users**: `clients/mlflow.py` sets `MLFLOW_WORKSPACE` (and the token) in
+- Won't fix (lab-runner is a teacher app, students don't use it): **lab-runner isn't safe for concurrent users**: `clients/mlflow.py` sets `MLFLOW_WORKSPACE` (and the token) in
       the process environment, so parallel runs write prompts into another user's workspace (seen with 4 users:
-      all `summarization` prompts landed in user5-canopy). Run users one at a time, or make the MLflow client
-      per request.
+      all `summarization` prompts landed in user5-canopy). Run users one at a time.
 - [ ] **Cluster capacity for 5 users**: on bt8gf (3 schedulable workers), once user1 had finished the whole course
       (3-CPU workbench from ch10/12, TinyLlama, Socratic model, NeMo x3, Milvus x3), new workbenches for other users
       stayed Pending: "Insufficient cpu" and "exceed max volume count". Check the worker count/size in agnosticv for
