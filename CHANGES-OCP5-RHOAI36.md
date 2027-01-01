@@ -89,6 +89,9 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
   collection; the student checks the eval results and merges. Runs started by prompts, eval tests or config
   changes skip it (prompts keep their own prompt-promotion pipeline). lab-runner 0.0.15 does the same in ch5.
 
+- **Faster, steadier evaluation runs**: the evals pipeline uses MLflow from the RHOAI 3.6 branch and caps the LLM
+  judges (answer length and a 60 s timeout), so one long judge answer no longer holds a run for 10+ minutes.
+
 ## Images
 
 | Image | Tag | What |

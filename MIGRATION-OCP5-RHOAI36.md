@@ -647,6 +647,22 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       (no auto-close, by choice). lab-runner 0.0.15 (`e625a3f`). Tested on bt8gf: flag off/on, upload -> PR #5,
       push to `evals` -> both promotion tasks skipped. Docs `33f47f5`.
 - [ ] Close or comment on helmcharts PR #46 once `ocp5-rhoai36` is merged (its commits are in the branch).
+- [x] **Eval pipeline runs took 7-15 min** (2027-01-01): not the model or the embeddings, but now and then the 3B LLM
+      judge generating thousands of tokens until the 600 s client timeout. evals `dd18a26`: MLflow
+      `rhoai-3.6` (was `rhoai-3.4-ea.1`), `inference_params={"max_tokens": 1024}` on the judges that accept it, and
+      `MLFLOW_GATEWAY_ROUTE_TIMEOUT_SECONDS=60` for every judge call (RetrievalGroundedness can't be capped; in 3.17
+      judges go through MLflow's gateway client, not LiteLLM). 5 concurrent runs on bt8gf: worst KFP task 876 s ->
+      604 s, no stall beyond 60 s; RAG results show partial failures instead of coming back empty. Each run still
+      spends ~80 s on `pip install` (MLflow built from git) and ~90 s of KFP overhead.
+- [ ] **lab-runner isn't safe for concurrent users**: `clients/mlflow.py` sets `MLFLOW_WORKSPACE` (and the token) in
+      the process environment, so parallel runs write prompts into another user's workspace (seen with 4 users:
+      all `summarization` prompts landed in user5-canopy). Run users one at a time, or make the MLflow client
+      per request.
+- [ ] **Cluster capacity for 5 users**: on bt8gf (3 schedulable workers), once user1 had finished the whole course
+      (3-CPU workbench from ch10/12, TinyLlama, Socratic model, NeMo x3, Milvus x3), new workbenches for other users
+      stayed Pending: "Insufficient cpu" and "exceed max volume count". Check the worker count/size in agnosticv for
+      5-user deliveries.
+- bt8gf leftovers: user2-user5 only went through ch2 (their workbenches are stopped).
 - Checked and fine: S4 1.0.3 (one event per upload, Test Endpoint sends one extra run as the docs say), NeMo 0.0.7,
   Grafana 0.0.15 (all panels have data), EvalHub (70%), GEPA notebook, Spikee (43.75% -> 6.25%), MCP catalog deploy,
   MCP Gateway, TinyLlama wizard, FP8, MaaS keys/429/My Usage/sealed secret, Socratic model through MaaS.
