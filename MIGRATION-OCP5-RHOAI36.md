@@ -654,6 +654,18 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       judges go through MLflow's gateway client, not LiteLLM). 5 concurrent runs on bt8gf: worst KFP task 876 s ->
       604 s, no stall beyond 60 s; RAG results show partial failures instead of coming back empty. Each run still
       spends ~80 s on `pip install` (MLflow built from git) and ~90 s of KFP overhead.
+- [x] **2027-01-01 fresh cluster jzcv8** (pre-merge setup: Gitea -> `ocp5-rhoai36` for 5 users x 5 repos, appset
+      defaults, console chart repos -> `ckavili`, lab-runner `LAB_RUNNER_CHARTS_REF`): platform healthy, lab-runner
+      0.0.15 ch2-ch11 pass (ch12 needs the notebooks first, by design). Eval KFP tasks 4-6.5 min, no judge stalls;
+      collection promotion: a new upload -> ingestion -> evals -> PR #1 "Promote collection ..."; ingestion-triggered
+      runs show `promote-collection-to-prod`, the others skip it. MLflow 3.17 sent some calls to its default judge
+      `openai:/gpt-4.1-mini` (tool extraction from traces) -> evals `2db206a` sets
+      `MLFLOW_GENAI_JUDGE_DEFAULT_MODEL=openai:/llama32`, verified. lab-runner writes prod's collection itself
+      ("📌 Prod reads collection"), so its own ingestion has nothing left to promote.
+- [ ] **canopy-backend restarts during an eval run** (readinessProbe item above): besides "Connection refused", the
+      old pod is killed before its async MLflow traces are sent, so RAG/tool-call scores fail with "trace not
+      found". Needs a readinessProbe and a graceful shutdown that flushes traces. Seen on jzcv8 whenever a config
+      commit (ingestion, lab-runner) landed during a run.
 - Won't fix (lab-runner is a teacher app, students don't use it): **lab-runner isn't safe for concurrent users**: `clients/mlflow.py` sets `MLFLOW_WORKSPACE` (and the token) in
       the process environment, so parallel runs write prompts into another user's workspace (seen with 4 users:
       all `summarization` prompts landed in user5-canopy). Run users one at a time.
