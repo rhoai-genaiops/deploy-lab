@@ -607,7 +607,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
 - [ ] **Until the merge, per test cluster**: Gitea `main` <- GitHub `ocp5-rhoai36` for every user (fast-forward,
       appsets' `target_revision` default `ocp5-rhoai36`), console HelmChartRepositories -> `ckavili.github.io`,
       lab-runner env `LAB_RUNNER_CHARTS_REF=ocp5-rhoai36`.
-- [ ] Publish NeMo chart 0.0.7 (passthrough) and S4 chart 1.0.3 in the `ckavili` catalog (user).
+- [x] Publish NeMo chart 0.0.7 (passthrough) and S4 chart 1.0.3 in the `ckavili` catalog (user).  _(both in the catalog, installed from it on bt8gf)_
 - [x] ch10 `fp8-backend-upgrade2.png`: matches the real 3.6 upgrade page (checked 2026-12-31 on bt8gf), no retake needed.
 - [ ] Clusters where lab-runner < 0.0.14 installed NeMo as `canopy-guardrails`: `helm uninstall canopy-guardrails`
       before rerunning lab-runner (it now uses the docs' name `nemo-guardrails-orchestrator`).
@@ -646,7 +646,7 @@ Everything works end to end; doc fixes are in lab-instructions `1de8a33`.
       `when: VECTOR_DB_ID notin [""]`. Student's own Gitea credentials, link to the eval runs, one PR per collection
       (no auto-close, by choice). lab-runner 0.0.15 (`e625a3f`). Tested on bt8gf: flag off/on, upload -> PR #5,
       push to `evals` -> both promotion tasks skipped. Docs `33f47f5`.
-- [ ] Close or comment on helmcharts PR #46 once `ocp5-rhoai36` is merged (its commits are in the branch).
+- [ ] Helmcharts PR #46: Cansu talks to David (its commits are in `ocp5-rhoai36`).
 - [x] **Eval pipeline runs took 7-15 min** (2027-01-01): not the model or the embeddings, but now and then the 3B LLM
       judge generating thousands of tokens until the 600 s client timeout. evals `dd18a26`: MLflow
       `rhoai-3.6` (was `rhoai-3.4-ea.1`), `inference_params={"max_tokens": 1024}` on the judges that accept it, and
@@ -715,11 +715,11 @@ Consequences:
 ### Steps
 | # | Step | Repo | Who | Status |
 |---|---|---|---|---|
-| 1 | Push the `ocp5-rhoai36` branch | deploy-lab | us | ☐ |
+| 1 | Push the `ocp5-rhoai36` branch | deploy-lab | us | ☑ |
 | 2 | From-scratch test on a clean OCP 5 cluster: `cluster-prep/` → `install.sh` | deploy-lab | us | ☐ |
 | 3 | Merge the automation PR (WIP draft): new `ocp4_workload_ai501_deploy_lab_ref` (default `ocp5-rhoai36`), `git clone -b`, role updated for RHOAI 3.6 | automation `main` | us | ☐ |
 | 4 | Provision the **dev** catalog item and iterate (fixes go to deploy-lab `ocp5-rhoai36`, no release needed) | deploy-lab / automation | us | ☐ |
-| 5 | Walk through the course exercises (section 6), update the course helm charts (section 5) | course repos | us | ☐ |
+| 5 | Walk through the course exercises (section 6), update the course helm charts (section 5) | course repos | us | ☑ (bt8gf, 2026-12-31) |
 | 6 | Cut a deploy-lab release tag (e.g. `v2.0.0`) from `ocp5-rhoai36` | deploy-lab | us | ☐ |
 | 7 | Set the `ocp4_workload_ai501_deploy_lab_ref` default to that tag, cut automation release (e.g. `v2.0.0`) | automation | us | ☐ |
 | 8 | agnosticv: bump the automation version in `common.yaml` to the new release **and** move the OCP 5 settings (`host_ocp4_installer_version: "5.0"`, OCP 5 installer URL, RHEL 10 bastion) from `dev.yaml` to `common.yaml`/`prod.yaml` | agnosticv | maintainers (no merge rights) | ☐ |
