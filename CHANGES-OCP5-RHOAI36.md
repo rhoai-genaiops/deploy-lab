@@ -124,7 +124,6 @@ Engineering details, gotchas and open items live in `MIGRATION-OCP5-RHOAI36.md`.
 
 ## Still to come / known gaps
 
-- Big-picture diagrams to redraw (including the shared embedding model); slides that still cover Llama Stack.
 - S4: the course runs a mirror of the S4 0.6.0 candidate (`quay.io/rhoai-genaiops/s4:0.6.0-dev-83f880e`) for native bucket
   notifications; back to the upstream image when 0.6.0 is released.
 - Brewet: the bucket notification in chapter 5 still uses the S4 UI until Brewet supports notifications; the

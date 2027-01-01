@@ -420,7 +420,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       - [x] Chapter 8 naming: page `3-agentic-llamas.md` ("🦙 Agentic Llamas") → `3-agentic-frameworks.md`
         ("🕸️ Agentic Frameworks"), notebook `4-agentic-llamas.ipynb` → `4-langgraph-agents.ipynb`; unreferenced
         Llama Stack screenshots removed (`upgrade-lls.png`, `enable-mcp.png`, `helm-release-2.png`).
-      - [ ] **Big-picture diagrams need redrawing** (`<chapter>/images/big-picture-*.jpg`, one per chapter): the
+      - [x] **Big-picture diagrams need redrawing** (`<chapter>/images/big-picture-*.jpg`, one per chapter): the  _(done by Cansu, 2027-01-01)_
         chapter 8 one still shows Llama Stack in canopy/test/prod and MinIO; check chapters 3–12 for the same
         (Llama Stack → MCP Gateway / no orchestration layer, MinIO → S4, add the shared embedding model in ai501).
       - [x] **Chapters 9 and 10 without Llama Stack** (2026-12-27): Canopy calls TinyLlama
@@ -516,7 +516,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
         proxy at a LokiStack named `usage` (3.5-style manual setup) and breaks the DSCI one.
 - [x] **InferenceService → LLMInferenceService** in the course content and charts (deploy-lab done).  _(done (ch9 keeps an InferenceService on purpose: the wizard's default))_
 - [x] **Screenshots:** all OpenShift console and RHOAI dashboard screenshots in `lab-instructions`.  _(done 2026-12-29/30, except the ones the walkthrough retakes)_
-- [ ] **Slides** that cover Llama Stack.
+- [x] **Slides** that cover Llama Stack.  _(done by Cansu, 2027-01-01)_
 - [ ] **NeMo Guardrails visible in MLflow traces** (ch7; proposal, parked 2026-12-28). Autolog only sees the
       backend's own call to NeMo (it looks like a plain chat completion); the rails run in the NeMo pod, out of
       autolog's reach. NeMo 0.24 returns its own log when the request sets
@@ -591,7 +591,7 @@ Repos: `lab-instructions`, `genaiops-helmcharts`, `backend`, `frontend`, `mcp`, 
       "we deployed S4 with Argo CD already and it has its own UI (here); OpenShift AI also comes with Community
       Plugins (more in an additional chapter), don't worry about it, let's set it up for now". Needs the
       additional Community Plugins chapter too.
-- [ ] **Big Picture: show the shared embedding model** (`all-minilm-l6-v2` in `ai501`) in the diagrams (user).
+- [x] **Big Picture: show the shared embedding model** (`all-minilm-l6-v2` in `ai501`) in the diagrams (user).  _(done, 2027-01-01)_
 - [x] **Guardrails extra credit: red teaming with RHOAI.** Use an intro and an Arcade demo like the "Garak  _(done (ch7 `6-extra-credit-garak.md`))_
       Adversarial Test" section of the fed-aura-capital workshop:
       https://rh-aiservices-bu.github.io/fed-aura-capital-rhai-workshop/modules/05-security/02-guardrails.html#_exercise_9_garak_adversarial_test_results
